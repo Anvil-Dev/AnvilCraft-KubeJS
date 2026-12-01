@@ -16,6 +16,7 @@ import dev.latvian.mods.kubejs.recipe.component.BooleanComponent;
 import dev.latvian.mods.kubejs.recipe.component.NumberComponent;
 import dev.latvian.mods.kubejs.recipe.schema.KubeRecipeFactory;
 import dev.latvian.mods.kubejs.recipe.schema.RecipeSchema;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
@@ -35,7 +36,10 @@ public interface AnvilCollisionCraftRecipeSchema {
         }
 
         public AnvilCollisionCraftKubeRecipe anvilTag(String tag) {
-            this.setValue(ANVIL, BlockStatePredicate.builder().of(TagKeyWrapper.fromString(tag, Registries.BLOCK)).build());
+            this.setValue(ANVIL, BlockStatePredicate.builder().of(
+                BuiltInRegistries.BLOCK,
+                TagKeyWrapper.fromString(tag, Registries.BLOCK)
+            ).build());
             this.save();
             return this;
         }
@@ -53,7 +57,10 @@ public interface AnvilCollisionCraftRecipeSchema {
         }
 
         public AnvilCollisionCraftKubeRecipe hitBlockTag(String tag) {
-            this.setValue(HIT_BLOCK, BlockStatePredicate.builder().of(TagKeyWrapper.fromString(tag, Registries.BLOCK)).build());
+            this.setValue(HIT_BLOCK, BlockStatePredicate.builder().of(
+                BuiltInRegistries.BLOCK,
+                TagKeyWrapper.fromString(tag, Registries.BLOCK)
+            ).build());
             this.save();
             return this;
         }
@@ -74,14 +81,20 @@ public interface AnvilCollisionCraftRecipeSchema {
 
         public AnvilCollisionCraftKubeRecipe outputItem(ItemStack stack, float chance) {
             this.computeIfAbsent(OUTPUT_ITEMS, ArrayList::new)
-                .add(ChanceItemStack.of(stack, BinomialDistributionGenerator.binomial(stack.getCount(), chance)));
+                .add(ChanceItemStack.of(
+                    toItemStackTemplate(stack),
+                    BinomialDistributionGenerator.binomial(stack.getCount(), chance)
+                ));
             this.save();
             return this;
         }
 
         public AnvilCollisionCraftKubeRecipe outputItem(ItemStack stack) {
             this.computeIfAbsent(OUTPUT_ITEMS, ArrayList::new)
-                .add(ChanceItemStack.of(stack, ConstantValue.exactly(stack.getCount())));
+                .add(ChanceItemStack.of(
+                    toItemStackTemplate(stack),
+                    ConstantValue.exactly(stack.getCount())
+                ));
             this.save();
             return this;
         }

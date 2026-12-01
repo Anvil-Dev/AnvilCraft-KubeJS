@@ -12,8 +12,9 @@ import dev.latvian.mods.kubejs.recipe.component.ItemStackComponent;
 import dev.latvian.mods.kubejs.recipe.component.NumberComponent;
 import dev.latvian.mods.kubejs.recipe.schema.KubeRecipeFactory;
 import dev.latvian.mods.kubejs.recipe.schema.RecipeSchema;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -32,12 +33,15 @@ public interface LaserHitRecipeSchema {
         }
 
         public LaserHitKubeRecipe inputTag(String tag) {
-            this.setValue(INPUT, BlockStatePredicate.builder().of(TagKeyWrapper.fromString(tag, Registries.BLOCK)).build());
+            this.setValue(INPUT, BlockStatePredicate.builder().of(
+                BuiltInRegistries.BLOCK,
+                TagKeyWrapper.fromString(tag, Registries.BLOCK)
+            ).build());
             this.save();
             return this;
         }
 
-        public LaserHitKubeRecipe dimension(ResourceLocation dimension) {
+        public LaserHitKubeRecipe dimension(Identifier dimension) {
             this.setValue(DIMENSION, dimension);
             this.save();
             return this;
@@ -109,7 +113,7 @@ public interface LaserHitRecipeSchema {
     RecipeKey<BlockStatePredicate> INPUT = BlockStatePredicateComponent.INSTANCE
         .inputKey("input")
         .defaultOptional();
-    RecipeKey<ResourceLocation> DIMENSION = AnvilCraftRecipeComponents.RESOURCE_LOCATION
+    RecipeKey<Identifier> DIMENSION = AnvilCraftRecipeComponents.IDENTIFIER
         .otherKey("dimension")
         .defaultOptional();
     RecipeKey<Integer> LASER_STRENGTH = NumberComponent.INT
@@ -118,11 +122,11 @@ public interface LaserHitRecipeSchema {
     RecipeKey<Integer> HIT_TIME = NumberComponent.INT
         .otherKey("hit_time")
         .optional(1);
-    RecipeKey<List<ItemStack>> RESULT_ITEMS = ItemStackComponent.ITEM_STACK.instance()
+    RecipeKey<List<ItemStack>> RESULT_ITEMS = ItemStackComponent.ITEM_STACK
         .asList()
         .outputKey("result_items")
         .optional(List.of());
-    RecipeKey<BlockState> RESULT_BLOCK = BlockStateComponent.BLOCK
+    RecipeKey<BlockState> RESULT_BLOCK = BlockStateComponent.BLOCK_STATE
         .outputKey("result_block")
         .optional(Blocks.AIR.defaultBlockState());
     RecipeKey<Boolean> USE_BLOCK_LOOT = BooleanComponent.BOOLEAN

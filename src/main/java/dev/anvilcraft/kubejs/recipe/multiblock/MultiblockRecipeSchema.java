@@ -11,6 +11,7 @@ import dev.latvian.mods.kubejs.recipe.RecipeKey;
 import dev.latvian.mods.kubejs.recipe.component.ItemStackComponent;
 import dev.latvian.mods.kubejs.recipe.schema.KubeRecipeFactory;
 import dev.latvian.mods.kubejs.recipe.schema.RecipeSchema;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
@@ -56,7 +57,10 @@ public interface MultiblockRecipeSchema {
         public MultiblockKubeRecipe symbolTag(char symbol, String blockTag) {
             return this.symbol(
                 symbol,
-                BlockStatePredicate.builder().of(TagKeyWrapper.fromString(blockTag, Registries.BLOCK))
+                BlockStatePredicate.builder().of(
+                    BuiltInRegistries.BLOCK,
+                    TagKeyWrapper.fromString(blockTag, Registries.BLOCK)
+                )
             );
         }
 

@@ -5,20 +5,20 @@ import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.latvian.mods.kubejs.recipe.component.RecipeComponent;
 import dev.latvian.mods.kubejs.recipe.component.RecipeComponentType;
 import dev.latvian.mods.rhino.type.TypeInfo;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.crafting.Ingredient;
 
 import java.util.List;
 
 public record IngredientListComponent() implements RecipeComponent<List<Ingredient>> {
     public static final IngredientListComponent INSTANCE = new IngredientListComponent();
-    public static final Codec<List<Ingredient>> CONTENT_CODEC = Ingredient.LIST_CODEC;
-    public static final RecipeComponentType<List<Ingredient>> TYPE = RecipeComponentType.unit(
-        AnvilCraft.of("ingredient_list"),
-        INSTANCE
+    public static final Codec<List<Ingredient>> CONTENT_CODEC = Ingredient.CODEC.listOf();
+    public static final ResourceKey<RecipeComponentType<?>> TYPE = RecipeComponentType.key(
+        AnvilCraft.of("ingredient_list")
     );
 
     @Override
-    public RecipeComponentType<?> type() {
+    public ResourceKey<RecipeComponentType<?>> type() {
         return TYPE;
     }
 

@@ -9,12 +9,12 @@ import dev.latvian.mods.kubejs.recipe.schema.RecipeConstructor;
 import dev.latvian.mods.kubejs.recipe.schema.RecipeSchemaType;
 import dev.latvian.mods.kubejs.script.SourceLine;
 import dev.latvian.mods.kubejs.util.ErrorStack;
-import dev.latvian.mods.kubejs.util.KubeResourceLocation;
+import dev.latvian.mods.kubejs.util.KubeIdentifier;
 import dev.latvian.mods.rhino.Context;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class IDRecipeConstructor extends RecipeConstructor {
-    private static final RecipeKey<ResourceLocation> ID = AnvilCraftRecipeComponents.RESOURCE_LOCATION.otherKey("id");
+    private static final RecipeKey<Identifier> ID = AnvilCraftRecipeComponents.IDENTIFIER.otherKey("id");
 
     public IDRecipeConstructor() {
         super(ID);
@@ -30,7 +30,7 @@ public class IDRecipeConstructor extends RecipeConstructor {
     ) {
         var r = super.create(cx, sourceLine, type, schemaType, from);
         RecipeScriptContext ctx = new RecipeScriptContext.Impl(cx, r, new ErrorStack());
-        r.id(KubeResourceLocation.wrap(from.getValue(ctx, ID)));
+        r.id(KubeIdentifier.wrap(from.getValue(ctx, ID)));
         return r;
     }
 }

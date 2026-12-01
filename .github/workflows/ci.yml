@@ -91,9 +91,9 @@ jobs:
             https://server.cjsah.net:1002/maven/releases
             https://maven.latvian.dev/releases
           maven-mods: |
-            dev.anvilcraft.lib:anvillib-neoforge-1.21.1:${{ steps.versions.outputs.versions_anvillib }}
-            dev.anvilcraft.resource:ageratum-neoforge-1.21.1:${{ steps.versions.outputs.versions_ageratum }}
-            dev.dubhe:anvilcraft-neoforge-1.21.1:${{ steps.versions.outputs.versions_anvilcraft }}
+            dev.anvilcraft.lib:anvillib-neoforge-26.1:${{ steps.versions.outputs.versions_anvillib }}
+            dev.anvilcraft.resource:ageratum-neoforge-26.1.2:${{ steps.versions.outputs.versions_ageratum }}
+            dev.dubhe:anvilcraft-neoforge-26.1.2:${{ steps.versions.outputs.versions_anvilcraft }}
             dev.latvian.mods:rhino:${{ steps.versions.outputs.versions_rhino }}
             dev.latvian.mods:kubejs-neoforge:${{ steps.versions.outputs.versions_kubejs }}
           quiet-setup: True

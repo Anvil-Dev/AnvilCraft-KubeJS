@@ -7,7 +7,7 @@ import dev.latvian.mods.kubejs.recipe.RecipeKey;
 import dev.latvian.mods.kubejs.recipe.component.NumberComponent;
 import dev.latvian.mods.kubejs.recipe.schema.KubeRecipeFactory;
 import dev.latvian.mods.kubejs.recipe.schema.RecipeSchema;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,7 +15,7 @@ import java.util.List;
 public interface MineralFountainReplacementRecipeSchema extends MineralFountainSchemaSupport {
     @SuppressWarnings("unused")
     class MineralFountainReplacementKubeRecipe extends MineralFountainKubeRecipe<MineralFountainReplacementKubeRecipe> {
-        public MineralFountainReplacementKubeRecipe replace(ResourceLocation fluidId) {
+        public MineralFountainReplacementKubeRecipe replace(Identifier fluidId) {
             this.computeIfAbsent(REPLACE, ArrayList::new).add(fluidId);
             this.save();
             return this;
@@ -28,7 +28,7 @@ public interface MineralFountainReplacementRecipeSchema extends MineralFountainS
         }
     }
 
-    RecipeKey<List<ResourceLocation>> REPLACE = AnvilCraftRecipeComponents.RESOURCE_LOCATION
+    RecipeKey<List<Identifier>> REPLACE = AnvilCraftRecipeComponents.IDENTIFIER
         .asList()
         .inputKey("replace")
         .optional(List.of());

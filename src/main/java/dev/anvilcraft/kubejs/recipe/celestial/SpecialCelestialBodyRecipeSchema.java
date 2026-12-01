@@ -12,7 +12,7 @@ import dev.latvian.mods.kubejs.recipe.component.NumberComponent;
 import dev.latvian.mods.kubejs.recipe.component.StringComponent;
 import dev.latvian.mods.kubejs.recipe.schema.KubeRecipeFactory;
 import dev.latvian.mods.kubejs.recipe.schema.RecipeSchema;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ColorRGBA;
 
 import java.util.ArrayList;
@@ -72,7 +72,7 @@ public interface SpecialCelestialBodyRecipeSchema {
             return this;
         }
 
-        public SpecialCelestialBodyKubeRecipe seedItem(ResourceLocation seedItem) {
+        public SpecialCelestialBodyKubeRecipe seedItem(Identifier seedItem) {
             this.computeIfAbsent(SEED_ITEMS, ArrayList::new).add(seedItem);
             this.save();
             return this;
@@ -126,7 +126,7 @@ public interface SpecialCelestialBodyRecipeSchema {
     RecipeKey<Integer> MAGNETIC_FIELD = NumberComponent.INT.otherKey("magnetic_field").defaultOptional();
     RecipeKey<Integer> ROTATION_SPEED = NumberComponent.INT.otherKey("rotation_speed").defaultOptional();
     RecipeKey<Float> AXIAL_TILT = NumberComponent.FLOAT.otherKey("axial_tilt").defaultOptional();
-    RecipeKey<List<ResourceLocation>> SEED_ITEMS = AnvilCraftRecipeComponents.RESOURCE_LOCATION
+    RecipeKey<List<Identifier>> SEED_ITEMS = AnvilCraftRecipeComponents.IDENTIFIER
         .asList()
         .inputKey("seed_items")
         .defaultOptional();

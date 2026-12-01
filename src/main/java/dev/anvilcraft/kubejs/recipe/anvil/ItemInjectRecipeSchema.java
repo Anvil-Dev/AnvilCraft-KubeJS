@@ -16,6 +16,7 @@ import dev.latvian.mods.kubejs.recipe.RecipeKey;
 import dev.latvian.mods.kubejs.recipe.component.ComponentRole;
 import dev.latvian.mods.kubejs.recipe.schema.KubeRecipeFactory;
 import dev.latvian.mods.kubejs.recipe.schema.RecipeSchema;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
@@ -31,7 +32,10 @@ public interface ItemInjectRecipeSchema {
     class ItemInjectKubeRecipe extends AnvilCraftKubeRecipe {
         public ItemInjectKubeRecipe requiresTag(String ingredient, int count) {
             this.computeIfAbsent(INGREDIENTS, ArrayList::new)
-                .add(ItemIngredientPredicate.Builder.item().of(TagKeyWrapper.fromString(ingredient, Registries.ITEM)).withCount(count).build());
+                .add(ItemIngredientPredicate.Builder.item()
+                    .of(BuiltInRegistries.ITEM, TagKeyWrapper.fromString(ingredient, Registries.ITEM))
+                    .withCount(count)
+                    .build());
             this.save();
             return this;
         }
@@ -42,14 +46,14 @@ public interface ItemInjectRecipeSchema {
 
         public ItemInjectKubeRecipe requires(ItemStack ingredient) {
             this.computeIfAbsent(INGREDIENTS, ArrayList::new)
-                .add(ItemIngredientPredicate.Builder.item().of(ingredient).build());
+                .add(ItemIngredientPredicate.Builder.item().of(toItemStackTemplate(ingredient)).build());
             this.save();
             return this;
         }
 
         public ItemInjectKubeRecipe result(ItemStack result, NumberProvider count) {
             this.computeIfAbsent(RESULTS, ArrayList::new)
-                .add(ChanceItemStack.of(result, count));
+                .add(ChanceItemStack.of(toItemStackTemplate(result), count));
             this.save();
             return this;
         }
@@ -69,7 +73,10 @@ public interface ItemInjectRecipeSchema {
         }
 
         public final ItemInjectKubeRecipe inputBlockTag(String tag) {
-            this.setValue(BLOCK_INGREDIENT, BlockStatePredicate.builder().of(TagKeyWrapper.fromString(tag, Registries.BLOCK)).build());
+            this.setValue(BLOCK_INGREDIENT, BlockStatePredicate.builder().of(
+                BuiltInRegistries.BLOCK,
+                TagKeyWrapper.fromString(tag, Registries.BLOCK)
+            ).build());
             this.save();
             return this;
         }

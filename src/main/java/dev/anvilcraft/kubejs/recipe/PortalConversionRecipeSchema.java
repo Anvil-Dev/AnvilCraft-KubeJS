@@ -1,23 +1,24 @@
 package dev.anvilcraft.kubejs.recipe;
 
 import dev.anvilcraft.kubejs.recipe.components.BlockStatePredicateComponent;
-import dev.anvilcraft.kubejs.recipe.components.ChanceBlockStateComponent;
 import dev.anvilcraft.kubejs.wrapper.TagKeyWrapper;
 import dev.anvilcraft.lib.v2.util.predicate.BlockStatePredicate;
 import dev.anvilcraft.lib.v2.util.predicate.ChanceBlockState;
+import dev.anvilcraft.lib.v2.util.predicate.WeightedChanceBlockStates;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.api.portal.PortalType;
 import dev.latvian.mods.kubejs.recipe.RecipeKey;
 import dev.latvian.mods.kubejs.recipe.schema.KubeRecipeFactory;
 import dev.latvian.mods.kubejs.recipe.schema.RecipeSchema;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 
 public interface PortalConversionRecipeSchema {
     @SuppressWarnings("unused")
     class PortalConversionKubeRecipe extends AnvilCraftKubeRecipe {
-        public PortalConversionKubeRecipe portal(ResourceLocation portalId) {
+        public PortalConversionKubeRecipe portal(Identifier portalId) {
             this.setValue(PORTAL, portalId);
             this.save();
             return this;
@@ -34,19 +35,22 @@ public interface PortalConversionRecipeSchema {
         }
 
         public PortalConversionKubeRecipe inputTag(String tag) {
-            this.setValue(INPUT, BlockStatePredicate.builder().of(TagKeyWrapper.fromString(tag, Registries.BLOCK)).build());
+            this.setValue(INPUT, BlockStatePredicate.builder().of(
+                BuiltInRegistries.BLOCK,
+                TagKeyWrapper.fromString(tag, Registries.BLOCK)
+            ).build());
             this.save();
             return this;
         }
 
         public PortalConversionKubeRecipe result(Block block) {
-            this.setValue(RESULT, new ChanceBlockState(block.defaultBlockState(), 1.0f));
+            this.setValue(RESULTS, WeightedChanceBlockStates.builder().add(new ChanceBlockState(block.defaultBlockState(), 1.0f)).build());
             this.save();
             return this;
         }
 
-        public PortalConversionKubeRecipe result(ChanceBlockState result) {
-            this.setValue(RESULT, result);
+        public PortalConversionKubeRecipe results(WeightedChanceBlockStates results) {
+            this.setValue(RESULTS, results);
             this.save();
             return this;
         }
@@ -56,23 +60,23 @@ public interface PortalConversionRecipeSchema {
         }
     }
 
-    RecipeKey<ResourceLocation> PORTAL = AnvilCraftRecipeComponents.RESOURCE_LOCATION
+    RecipeKey<Identifier> PORTAL = AnvilCraftRecipeComponents.IDENTIFIER
         .otherKey("portal")
         .defaultOptional();
     RecipeKey<BlockStatePredicate> INPUT = BlockStatePredicateComponent.INSTANCE
         .inputKey("input")
         .defaultOptional();
-    RecipeKey<ChanceBlockState> RESULT = ChanceBlockStateComponent.INSTANCE
-        .outputKey("result")
+    RecipeKey<WeightedChanceBlockStates> RESULTS = AnvilCraftRecipeComponents.WEIGHTED_CHANCE_BLOCK_STATES
+        .outputKey("results")
         .defaultOptional();
 
-    RecipeSchema SCHEMA = new RecipeSchema(PORTAL, INPUT, RESULT)
+    RecipeSchema SCHEMA = new RecipeSchema(PORTAL, INPUT, RESULTS)
         .factory(new KubeRecipeFactory(
             AnvilCraft.of("portal_conversion"),
             PortalConversionKubeRecipe.class,
             PortalConversionKubeRecipe::new
         ))
-        .constructor(PORTAL, INPUT, RESULT)
+        .constructor(PORTAL, INPUT, RESULTS)
         .constructor(new IDRecipeConstructor())
         .constructor();
 }

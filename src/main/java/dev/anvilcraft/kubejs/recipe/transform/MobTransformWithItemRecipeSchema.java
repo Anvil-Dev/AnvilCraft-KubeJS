@@ -16,6 +16,7 @@ import dev.latvian.mods.kubejs.recipe.component.ItemStackComponent;
 import dev.latvian.mods.kubejs.recipe.component.NumberComponent;
 import dev.latvian.mods.kubejs.recipe.schema.KubeRecipeFactory;
 import dev.latvian.mods.kubejs.recipe.schema.RecipeSchema;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
@@ -35,7 +36,7 @@ public interface MobTransformWithItemRecipeSchema {
 
         public MobTransformWithItemKubeRecipe requires(ItemStack ingredient) {
             this.computeIfAbsent(INGREDIENTS, ArrayList::new)
-                .add(ItemIngredientPredicate.Builder.item().of(ingredient).build());
+                .add(ItemIngredientPredicate.Builder.item().of(toItemStackTemplate(ingredient)).build());
             this.save();
             return this;
         }
@@ -43,7 +44,7 @@ public interface MobTransformWithItemRecipeSchema {
         public MobTransformWithItemKubeRecipe requiresTag(String tag, int count) {
             this.computeIfAbsent(INGREDIENTS, ArrayList::new)
                 .add(ItemIngredientPredicate.Builder.item()
-                    .of(TagKeyWrapper.fromString(tag, Registries.ITEM))
+                    .of(BuiltInRegistries.ITEM, TagKeyWrapper.fromString(tag, Registries.ITEM))
                     .withCount(count)
                     .build());
             this.save();

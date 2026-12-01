@@ -12,6 +12,7 @@ import dev.dubhe.anvilcraft.recipe.anvil.util.Distance;
 import dev.latvian.mods.kubejs.recipe.RecipeKey;
 import dev.latvian.mods.kubejs.recipe.schema.KubeRecipeFactory;
 import dev.latvian.mods.kubejs.recipe.schema.RecipeSchema;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.ItemStack;
 
@@ -35,7 +36,7 @@ public interface TimeWarpRecipeSchema extends CauldronSchemaSupport {
 
         public TimeWarpKubeRecipe catalyst(ItemStack catalyst) {
             this.computeIfAbsent(CATALYSTS, ArrayList::new)
-                .add(ItemIngredientPredicate.Builder.item().of(catalyst).build());
+                .add(ItemIngredientPredicate.Builder.item().of(toItemStackTemplate(catalyst)).build());
             this.save();
             return this;
         }
@@ -43,7 +44,7 @@ public interface TimeWarpRecipeSchema extends CauldronSchemaSupport {
         public TimeWarpKubeRecipe catalystTag(String catalystTag, int count) {
             this.computeIfAbsent(CATALYSTS, ArrayList::new)
                 .add(ItemIngredientPredicate.Builder.item()
-                    .of(TagKeyWrapper.fromString(catalystTag, Registries.ITEM))
+                    .of(BuiltInRegistries.ITEM, TagKeyWrapper.fromString(catalystTag, Registries.ITEM))
                     .withCount(count)
                     .build());
             this.save();

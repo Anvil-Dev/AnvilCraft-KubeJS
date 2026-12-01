@@ -2,7 +2,7 @@ package dev.anvilcraft.kubejs.recipe.celestial;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import dev.dubhe.anvilcraft.block.entity.celestial.SpecialCelestialBodyRecipe;
+import dev.dubhe.anvilcraft.recipe.celestial.SpecialCelestialBodyRecipe;
 
 import java.util.List;
 

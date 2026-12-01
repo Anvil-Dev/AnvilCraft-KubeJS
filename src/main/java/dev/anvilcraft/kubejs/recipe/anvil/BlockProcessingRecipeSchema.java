@@ -11,6 +11,7 @@ import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.latvian.mods.kubejs.recipe.RecipeKey;
 import dev.latvian.mods.kubejs.recipe.schema.KubeRecipeFactory;
 import dev.latvian.mods.kubejs.recipe.schema.RecipeSchema;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
 
@@ -31,7 +32,7 @@ public interface BlockProcessingRecipeSchema {
         public final BlockProcessingKubeRecipe inputTag(String... block) {
             this.computeIfAbsent(INPUTS, ArrayList::new)
                 .addAll(Arrays.stream(block).map(tag -> BlockStatePredicate.builder()
-                    .of(TagKeyWrapper.fromString(tag, Registries.BLOCK))
+                    .of(BuiltInRegistries.BLOCK, TagKeyWrapper.fromString(tag, Registries.BLOCK))
                     .build()).toList());
             this.save();
             return this;

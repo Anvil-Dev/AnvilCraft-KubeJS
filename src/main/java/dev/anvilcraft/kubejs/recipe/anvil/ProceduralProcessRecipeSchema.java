@@ -14,7 +14,7 @@ import dev.latvian.mods.kubejs.recipe.component.ItemStackComponent;
 import dev.latvian.mods.kubejs.recipe.component.NumberComponent;
 import dev.latvian.mods.kubejs.recipe.schema.KubeRecipeFactory;
 import dev.latvian.mods.kubejs.recipe.schema.RecipeSchema;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 
@@ -62,13 +62,13 @@ public interface ProceduralProcessRecipeSchema {
             return this;
         }
 
-        public ProceduralProcessKubeRecipe displayedModel(ResourceLocation model) {
+        public ProceduralProcessKubeRecipe displayedModel(Identifier model) {
             this.setValue(DISPLAYED_MODEL, model);
             this.save();
             return this;
         }
 
-        public ProceduralProcessKubeRecipe displayedModels(List<ResourceLocation> models) {
+        public ProceduralProcessKubeRecipe displayedModels(List<Identifier> models) {
             this.setValue(DISPLAYED_MODELS, models);
             this.save();
             return this;
@@ -101,10 +101,10 @@ public interface ProceduralProcessRecipeSchema {
     RecipeKey<Integer> LOOP = NumberComponent.INT
         .otherKey("loop")
         .optional(1);
-    RecipeKey<ResourceLocation> DISPLAYED_MODEL = AnvilCraftRecipeComponents.RESOURCE_LOCATION
+    RecipeKey<Identifier> DISPLAYED_MODEL = AnvilCraftRecipeComponents.IDENTIFIER
         .otherKey("displayed_model")
         .defaultOptional();
-    RecipeKey<List<ResourceLocation>> DISPLAYED_MODELS = AnvilCraftRecipeComponents.RESOURCE_LOCATION
+    RecipeKey<List<Identifier>> DISPLAYED_MODELS = AnvilCraftRecipeComponents.IDENTIFIER
         .asList()
         .otherKey("displayed_models")
         .optional(List.of());

@@ -25,7 +25,7 @@ public interface FluidMixingRecipeSchema {
         }
 
         public FluidMixingKubeRecipe requires(FluidStack fluid) {
-            return this.requires(SizedFluidIngredient.of(fluid));
+            return this.requires(SizedFluidIngredient.of(fluid.getFluid(), fluid.getAmount()));
         }
 
         public FluidMixingKubeRecipe result(ItemStack stack) {
@@ -51,15 +51,15 @@ public interface FluidMixingRecipeSchema {
         }
     }
 
-    RecipeKey<List<SizedFluidIngredient>> INGREDIENTS = SizedFluidIngredientComponent.FLAT.instance()
+    RecipeKey<List<SizedFluidIngredient>> INGREDIENTS = SizedFluidIngredientComponent.SIZED_FLUID_INGREDIENT
         .asList()
         .inputKey("ingredients")
         .defaultOptional();
-    RecipeKey<List<ItemStack>> RESULTS = ItemStackComponent.ITEM_STACK.instance()
+    RecipeKey<List<ItemStack>> RESULTS = ItemStackComponent.ITEM_STACK
         .asList()
         .outputKey("results")
         .optional(List.of());
-    RecipeKey<List<FluidStack>> FLUID_RESULTS = FluidStackComponent.FLUID_STACK.instance()
+    RecipeKey<List<FluidStack>> FLUID_RESULTS = FluidStackComponent.FLUID_STACK
         .asList()
         .outputKey("fluid_results")
         .optional(List.of());

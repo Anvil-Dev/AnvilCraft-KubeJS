@@ -5,14 +5,14 @@ import dev.anvilcraft.kubejs.recipe.AnvilCraftRecipeComponents;
 import dev.anvilcraft.kubejs.recipe.IDRecipeConstructor;
 import dev.anvilcraft.lib.v2.recipe.AnvilLibRecipe;
 import dev.anvilcraft.lib.v2.recipe.outcome.IRecipeOutcome;
+import dev.anvilcraft.lib.v2.recipe.outcome.SetBlock;
+import dev.anvilcraft.lib.v2.recipe.outcome.SpawnItem;
 import dev.anvilcraft.lib.v2.recipe.predicate.IRecipePredicate;
 import dev.anvilcraft.lib.v2.recipe.predicate.block.HasBlock;
 import dev.anvilcraft.lib.v2.recipe.predicate.block.HasBlockIngredient;
 import dev.anvilcraft.lib.v2.recipe.predicate.item.HasItem;
 import dev.anvilcraft.lib.v2.recipe.predicate.item.HasItemIngredient;
 import dev.anvilcraft.lib.v2.recipe.trigger.IRecipeTrigger;
-import dev.anvilcraft.lib.v2.recipe.outcome.SetBlock;
-import dev.anvilcraft.lib.v2.recipe.outcome.SpawnItem;
 import dev.dubhe.anvilcraft.recipe.anvil.outcome.DamageAnvil;
 import dev.dubhe.anvilcraft.recipe.anvil.predicate.block.HasCauldron;
 import dev.latvian.mods.kubejs.recipe.RecipeKey;
@@ -24,7 +24,7 @@ import dev.latvian.mods.kubejs.recipe.schema.KubeRecipeFactory;
 import dev.latvian.mods.kubejs.recipe.schema.RecipeSchema;
 import dev.latvian.mods.kubejs.script.ConsoleJS;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -133,33 +133,21 @@ public interface InWorldRecipeSchema {
         }
 
         public InWorldKubeRecipe hasItem(String itemTag) {
-            ResourceLocation rl = ResourceLocation.tryParse(itemTag.substring(1));
-            if (rl == null) {
-                ConsoleJS.SERVER.error("Invalid item tag: " + itemTag);
-                return this;
-            }
-            TagKey<Item> tag = TagKey.create(BuiltInRegistries.ITEM.key(), rl);
-            return this.addPredicate(HasItem.builder().of(tag).offset(this.offset).build());
+            return this.hasItem(this.offset, itemTag);
         }
 
         public InWorldKubeRecipe hasItem(Vec3 offset, String itemTag) {
-            ResourceLocation rl = ResourceLocation.tryParse(itemTag.substring(1));
+            Identifier rl = Identifier.tryParse(itemTag.substring(1));
             if (rl == null) {
                 ConsoleJS.SERVER.error("Invalid item tag: " + itemTag);
                 return this;
             }
             TagKey<Item> tag = TagKey.create(BuiltInRegistries.ITEM.key(), rl);
-            return this.addPredicate(HasItem.builder().of(tag).offset(offset).build());
+            return this.addPredicate(HasItem.builder().of(BuiltInRegistries.ITEM, tag).offset(offset).build());
         }
 
         public InWorldKubeRecipe hasItem(double x, double y, double z, String itemTag) {
-            ResourceLocation rl = ResourceLocation.tryParse(itemTag.substring(1));
-            if (rl == null) {
-                ConsoleJS.SERVER.error("Invalid item tag: " + itemTag);
-                return this;
-            }
-            TagKey<Item> tag = TagKey.create(BuiltInRegistries.ITEM.key(), rl);
-            return this.addPredicate(HasItem.builder().of(tag).offset(x, y, z).build());
+            return this.hasItem(new Vec3(x, y, z), itemTag);
         }
 
         // HasItemIngredient 相关方法
@@ -176,33 +164,21 @@ public interface InWorldRecipeSchema {
         }
 
         public InWorldKubeRecipe hasItemIngredient(String itemTag) {
-            ResourceLocation rl = ResourceLocation.tryParse(itemTag.substring(1));
-            if (rl == null) {
-                ConsoleJS.SERVER.error("Invalid item tag: " + itemTag);
-                return this;
-            }
-            TagKey<Item> tag = TagKey.create(BuiltInRegistries.ITEM.key(), rl);
-            return this.addPredicate(HasItemIngredient.builder().of(tag).offset(this.offset).build());
+            return this.hasItemIngredient(this.offset, itemTag);
         }
 
         public InWorldKubeRecipe hasItemIngredient(Vec3 offset, String itemTag) {
-            ResourceLocation rl = ResourceLocation.tryParse(itemTag.substring(1));
+            Identifier rl = Identifier.tryParse(itemTag.substring(1));
             if (rl == null) {
                 ConsoleJS.SERVER.error("Invalid item tag: " + itemTag);
                 return this;
             }
             TagKey<Item> tag = TagKey.create(BuiltInRegistries.ITEM.key(), rl);
-            return this.addPredicate(HasItemIngredient.builder().of(tag).offset(offset).build());
+            return this.addPredicate(HasItemIngredient.builder().of(BuiltInRegistries.ITEM, tag).offset(offset).build());
         }
 
         public InWorldKubeRecipe hasItemIngredient(double x, double y, double z, String itemTag) {
-            ResourceLocation rl = ResourceLocation.tryParse(itemTag.substring(1));
-            if (rl == null) {
-                ConsoleJS.SERVER.error("Invalid item tag: " + itemTag);
-                return this;
-            }
-            TagKey<Item> tag = TagKey.create(BuiltInRegistries.ITEM.key(), rl);
-            return this.addPredicate(HasItemIngredient.builder().of(tag).offset(x, y, z).build());
+            return this.hasItemIngredient(new Vec3(x, y, z), itemTag);
         }
 
         // HasBlock 相关方法
@@ -231,33 +207,21 @@ public interface InWorldRecipeSchema {
         }
 
         public InWorldKubeRecipe hasBlock(String blockTag) {
-            ResourceLocation rl = ResourceLocation.tryParse(blockTag.substring(1));
-            if (rl == null) {
-                ConsoleJS.SERVER.error("Invalid block tag: " + blockTag);
-                return this;
-            }
-            TagKey<Block> tag = TagKey.create(BuiltInRegistries.BLOCK.key(), rl);
-            return this.addPredicate(HasBlock.builder().of(tag).offset(this.offset).build());
+            return this.hasBlock(this.offset, blockTag);
         }
 
         public InWorldKubeRecipe hasBlock(Vec3 offset, String blockTag) {
-            ResourceLocation rl = ResourceLocation.tryParse(blockTag.substring(1));
+            Identifier rl = Identifier.tryParse(blockTag.substring(1));
             if (rl == null) {
                 ConsoleJS.SERVER.error("Invalid block tag: " + blockTag);
                 return this;
             }
             TagKey<Block> tag = TagKey.create(BuiltInRegistries.BLOCK.key(), rl);
-            return this.addPredicate(HasBlock.builder().of(tag).offset(offset).build());
+            return this.addPredicate(HasBlock.builder().of(BuiltInRegistries.BLOCK, tag).offset(offset).build());
         }
 
         public InWorldKubeRecipe hasBlock(double x, double y, double z, String blockTag) {
-            ResourceLocation rl = ResourceLocation.tryParse(blockTag.substring(1));
-            if (rl == null) {
-                ConsoleJS.SERVER.error("Invalid block tag: " + blockTag);
-                return this;
-            }
-            TagKey<Block> tag = TagKey.create(BuiltInRegistries.BLOCK.key(), rl);
-            return this.addPredicate(HasBlock.builder().of(tag).offset(x, y, z).build());
+            return this.hasBlock(new Vec3(x, y, z), blockTag);
         }
 
         public <T extends Comparable<T>> InWorldKubeRecipe hasBlock(Vec3 offset, BlockState state) {
@@ -310,33 +274,21 @@ public interface InWorldRecipeSchema {
         }
 
         public InWorldKubeRecipe hasBlockIngredient(String blockTag) {
-            ResourceLocation rl = ResourceLocation.tryParse(blockTag.substring(1));
-            if (rl == null) {
-                ConsoleJS.SERVER.error("Invalid block tag: " + blockTag);
-                return this;
-            }
-            TagKey<Block> tag = TagKey.create(BuiltInRegistries.BLOCK.key(), rl);
-            return this.addPredicate(HasBlockIngredient.builder().of(tag).offset(this.offset).build());
+            return this.hasBlockIngredient(this.offset, blockTag);
         }
 
         public InWorldKubeRecipe hasBlockIngredient(Vec3 offset, String blockTag) {
-            ResourceLocation rl = ResourceLocation.tryParse(blockTag.substring(1));
+            Identifier rl = Identifier.tryParse(blockTag.substring(1));
             if (rl == null) {
                 ConsoleJS.SERVER.error("Invalid block tag: " + blockTag);
                 return this;
             }
             TagKey<Block> tag = TagKey.create(BuiltInRegistries.BLOCK.key(), rl);
-            return this.addPredicate(HasBlockIngredient.builder().of(tag).offset(offset).build());
+            return this.addPredicate(HasBlockIngredient.builder().of(BuiltInRegistries.BLOCK, tag).offset(offset).build());
         }
 
         public InWorldKubeRecipe hasBlockIngredient(double x, double y, double z, String blockTag) {
-            ResourceLocation rl = ResourceLocation.tryParse(blockTag.substring(1));
-            if (rl == null) {
-                ConsoleJS.SERVER.error("Invalid block tag: " + blockTag);
-                return this;
-            }
-            TagKey<Block> tag = TagKey.create(BuiltInRegistries.BLOCK.key(), rl);
-            return this.addPredicate(HasBlockIngredient.builder().of(tag).offset(new Vec3(x, y, z)).build());
+            return this.hasBlockIngredient(new Vec3(x, y, z), blockTag);
         }
 
         public <T extends Comparable<T>> InWorldKubeRecipe hasBlockIngredient(Vec3 offset, BlockState state) {
@@ -393,12 +345,12 @@ public interface InWorldRecipeSchema {
         }
 
         public InWorldKubeRecipe hasCauldron(Vec3 offset, String fluid, int consume) {
-            ResourceLocation rl = ResourceLocation.tryParse(fluid);
+            Identifier rl = Identifier.tryParse(fluid);
             if (rl == null) {
                 ConsoleJS.SERVER.error("Invalid fluid: " + fluid);
                 return this;
             }
-            Fluid resolved = BuiltInRegistries.FLUID.get(rl);
+            Fluid resolved = BuiltInRegistries.FLUID.getValue(rl);
             if (resolved == Fluids.EMPTY) {
                 ConsoleJS.SERVER.error("Unknown fluid: " + fluid);
                 return this;
@@ -436,7 +388,7 @@ public interface InWorldRecipeSchema {
 
         // Outcome 相关方法
         public InWorldKubeRecipe spawnItem(Vec3 offset, double chance, ItemStack stack) {
-            return this.addOutcome(SpawnItem.builder().offset(offset).count((float) chance).item(stack).build());
+            return this.addOutcome(SpawnItem.builder().offset(offset).count((float) chance).item(toItemStackTemplate(stack)).build());
         }
 
         public InWorldKubeRecipe spawnItem(Vec3 offset, ItemStack stack) {

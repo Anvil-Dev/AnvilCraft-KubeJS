@@ -1,29 +1,26 @@
 [versions]
-minecraft = "1.21.1"
-neoForge = "21.1.238"
-parchment = "2024.11.17"
+minecraft = "26.1.2"
+neoForge = "26.1.2.114"
 
-anvillib = "2.0.1+snapshot.703"
+anvillib = "2.0.1+snapshot.709"
 ageratum = "1.0.0"
 anvilcraft = "1.6.0"
 
 rhino = "2101.2.8-build.91"
-kubejs = "2101.7.2-build.382"
-probejs = "8304356"
+kubejs = "26.1.2-8.0.8"
 
 modDevGradle = "2.0.147"
 lombok = "9.2.0"
 
 [libraries]
-anvillib-recipe = { group = "dev.anvilcraft.lib", name = "anvillib-recipe-neoforge-1.21.1", version.ref = "anvillib" }
-anvillib-moveableEntityBlock = { group = "dev.anvilcraft.lib", name = "anvillib-moveable-entity-block-neoforge-1.21.1", version.ref = "anvillib" }
-anvillib = { group = "dev.anvilcraft.lib", name = "anvillib-neoforge-1.21.1", version.ref = "anvillib" }
-ageratum = { group = "dev.anvilcraft.resource", name = "ageratum-neoforge-1.21.1", version.ref = "ageratum" }
-anvilcraft = { group = "dev.dubhe", name = "anvilcraft-neoforge-1.21.1", version.ref = "anvilcraft" }
+anvillib-recipe = { group = "dev.anvilcraft.lib", name = "anvillib-recipe-neoforge-26.1", version.ref = "anvillib" }
+anvillib-moveableEntityBlock = { group = "dev.anvilcraft.lib", name = "anvillib-moveable-entity-block-neoforge-26.1", version.ref = "anvillib" }
+anvillib = { group = "dev.anvilcraft.lib", name = "anvillib-neoforge-26.1", version.ref = "anvillib" }
+ageratum = { group = "dev.anvilcraft.resource", name = "ageratum-neoforge-26.1.2", version.ref = "ageratum" }
+anvilcraft = { group = "dev.dubhe", name = "anvilcraft-neoforge-26.1.2", version.ref = "anvilcraft" }
 
 rhino = { group = "dev.latvian.mods", name = "rhino", version.ref = "rhino" }
 kubejs = { group = "dev.latvian.mods", name = "kubejs-neoforge", version.ref = "kubejs" }
-probejs = { group = "curse.maven", name = "probejs-585406", version.ref = "probejs" }
 
 [plugins]
 modDevGradle = { id = "net.neoforged.moddev", version.ref = "modDevGradle" }

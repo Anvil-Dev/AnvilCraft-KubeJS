@@ -15,7 +15,7 @@ import dev.latvian.mods.kubejs.recipe.component.ComponentRole;
 import dev.latvian.mods.kubejs.recipe.component.NumberComponent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
@@ -24,6 +24,7 @@ import net.minecraft.world.level.storage.loot.providers.number.BinomialDistribut
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidStackTemplate;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -53,7 +54,7 @@ public interface CauldronSchemaSupport {
         .otherKey("consume")
         .optional(0)
         .alwaysWrite();
-    RecipeKey<List<FluidStack>> TRANSFORM = AnvilCraftRecipeComponents.CAULDRON_TRANSFORMS
+    RecipeKey<List<FluidStackTemplate>> TRANSFORM = AnvilCraftRecipeComponents.CAULDRON_TRANSFORMS
         .outputKey("transform")
         .optional(List.of())
         .alwaysWrite();
@@ -82,8 +83,8 @@ public interface CauldronSchemaSupport {
             return this.fluid(FluidStackPredicate.builder().fluid(fluid).build());
         }
 
-        public T fluid(ResourceLocation fluidId) {
-            return this.fluid(BuiltInRegistries.FLUID.get(fluidId));
+        public T fluid(Identifier fluidId) {
+            return this.fluid(BuiltInRegistries.FLUID.getValue(fluidId));
         }
 
         public T fluidTag(String fluidTag) {
@@ -105,18 +106,25 @@ public interface CauldronSchemaSupport {
             return this.self();
         }
 
-        public T transform(FluidStack fluidStack) {
+        public T transform(FluidStackTemplate fluidStack) {
             this.computeIfAbsent(TRANSFORM, ArrayList::new).add(fluidStack);
             this.save();
             return this.self();
         }
 
-        public T transform(Fluid fluid, int amount) {
-            return this.transform(new FluidStack(fluid, amount));
+        public T transform(FluidStack fluidStack) {
+            if (!fluidStack.isEmpty()) {
+                this.transform(FluidStackTemplate.fromNonEmptyStack(fluidStack));
+            }
+            return this.self();
         }
 
-        public T transform(ResourceLocation fluidId, int amount) {
-            return this.transform(BuiltInRegistries.FLUID.get(fluidId), amount);
+        public T transform(Fluid fluid, int amount) {
+            return this.transform(new FluidStackTemplate(fluid, amount));
+        }
+
+        public T transform(Identifier fluidId, int amount) {
+            return this.transform(BuiltInRegistries.FLUID.getValue(fluidId), amount);
         }
 
         public T transform(Block cauldron, int amount) {
@@ -148,7 +156,9 @@ public interface CauldronSchemaSupport {
     abstract class ItemCauldronKubeRecipe<T extends ItemCauldronKubeRecipe<T>> extends CauldronKubeRecipe<T> {
         public T requiresTag(String ingredient, int count) {
             this.computeIfAbsent(INGREDIENTS, ArrayList::new)
-                .add(ItemIngredientPredicate.of(TagKeyWrapper.fromString(ingredient, Registries.ITEM)).withCount(count).build());
+                .add(ItemIngredientPredicate.of(BuiltInRegistries.ITEM, TagKeyWrapper.fromString(ingredient, Registries.ITEM))
+                    .withCount(count)
+                    .build());
             this.save();
             return this.self();
         }
@@ -159,14 +169,14 @@ public interface CauldronSchemaSupport {
 
         public T requires(ItemStack ingredient) {
             this.computeIfAbsent(INGREDIENTS, ArrayList::new)
-                .add(ItemIngredientPredicate.Builder.item().of(ingredient).build());
+                .add(ItemIngredientPredicate.Builder.item().of(toItemStackTemplate(ingredient)).build());
             this.save();
             return this.self();
         }
 
         public T result(ItemStack result, NumberProvider count) {
             this.computeIfAbsent(RESULTS, ArrayList::new)
-                .add(ChanceItemStack.of(result, count));
+                .add(ChanceItemStack.of(toItemStackTemplate(result), count));
             this.save();
             return this.self();
         }

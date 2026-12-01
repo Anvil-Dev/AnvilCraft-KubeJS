@@ -12,15 +12,17 @@ import dev.dubhe.anvilcraft.recipe.mineral.AbstractMineralFountainRecipe;
 import dev.dubhe.anvilcraft.recipe.mineral.HeightRange;
 import dev.dubhe.anvilcraft.recipe.mineral.MineralFountainHeat;
 import dev.latvian.mods.kubejs.recipe.RecipeKey;
-import dev.latvian.mods.kubejs.recipe.component.FluidStackComponent;
 import dev.latvian.mods.kubejs.recipe.component.NumberComponent;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidStackTemplate;
 
 public interface MineralFountainSchemaSupport {
-    RecipeKey<ResourceLocation> DIMENSION = AnvilCraftRecipeComponents.RESOURCE_LOCATION
+    RecipeKey<Identifier> DIMENSION = AnvilCraftRecipeComponents.IDENTIFIER
         .otherKey("dimension")
         .defaultOptional();
     RecipeKey<HeightRange> HEIGHT = AnvilCraftRecipeComponents.HEIGHT_RANGE
@@ -41,7 +43,7 @@ public interface MineralFountainSchemaSupport {
     RecipeKey<MineralFountainHeat> HEAT = AnvilCraftRecipeComponents.MINERAL_FOUNTAIN_HEAT
         .otherKey("heat")
         .defaultOptional();
-    RecipeKey<FluidStack> TO_FLUID = FluidStackComponent.FLUID_STACK
+    RecipeKey<FluidStackTemplate> TO_FLUID = AnvilCraftRecipeComponents.FLUID_STACK_TEMPLATE
         .outputKey("to_fluid")
         .defaultOptional();
 
@@ -51,7 +53,7 @@ public interface MineralFountainSchemaSupport {
             return (T) this;
         }
 
-        public T dimension(ResourceLocation dimension) {
+        public T dimension(Identifier dimension) {
             this.setValue(DIMENSION, dimension);
             this.save();
             return this.self();
@@ -76,7 +78,10 @@ public interface MineralFountainSchemaSupport {
         }
 
         public T fromBlockTag(String tag) {
-            this.setValue(FROM_BLOCK, BlockStatePredicate.builder().of(TagKeyWrapper.fromString(tag, Registries.BLOCK)).build());
+            this.setValue(FROM_BLOCK, BlockStatePredicate.builder().of(
+                BuiltInRegistries.BLOCK,
+                TagKeyWrapper.fromString(tag, Registries.BLOCK)
+            ).build());
             this.save();
             return this.self();
         }
@@ -99,10 +104,18 @@ public interface MineralFountainSchemaSupport {
             return this.self();
         }
 
-        public T toFluid(FluidStack fluid) {
+        public T toFluid(FluidStackTemplate fluid) {
             this.setValue(TO_FLUID, fluid);
             this.save();
             return this.self();
+        }
+
+        public T toFluid(FluidStack fluid) {
+            return this.toFluid(FluidStackTemplate.fromNonEmptyStack(fluid));
+        }
+
+        public T toFluid(Fluid fluid, int amount) {
+            return this.toFluid(new FluidStackTemplate(fluid, amount));
         }
 
         @Override

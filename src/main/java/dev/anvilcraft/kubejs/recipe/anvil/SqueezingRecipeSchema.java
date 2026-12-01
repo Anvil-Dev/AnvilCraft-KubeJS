@@ -13,6 +13,7 @@ import dev.latvian.mods.kubejs.recipe.RecipeKey;
 import dev.latvian.mods.kubejs.recipe.component.ComponentRole;
 import dev.latvian.mods.kubejs.recipe.schema.KubeRecipeFactory;
 import dev.latvian.mods.kubejs.recipe.schema.RecipeSchema;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
 
@@ -26,7 +27,10 @@ public interface SqueezingRecipeSchema extends CauldronSchemaSupport {
         }
 
         public final SqueezingKubeRecipe inputTag(String block) {
-            this.setValue(INGREDIENT, BlockStatePredicate.builder().of(TagKeyWrapper.fromString(block, Registries.BLOCK)).build());
+            this.setValue(INGREDIENT, BlockStatePredicate.builder().of(
+                BuiltInRegistries.BLOCK,
+                TagKeyWrapper.fromString(block, Registries.BLOCK)
+            ).build());
             this.save();
             return this;
         }

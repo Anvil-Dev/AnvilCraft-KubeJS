@@ -12,6 +12,7 @@ import dev.latvian.mods.kubejs.recipe.RecipeKey;
 import dev.latvian.mods.kubejs.recipe.component.ComponentRole;
 import dev.latvian.mods.kubejs.recipe.schema.KubeRecipeFactory;
 import dev.latvian.mods.kubejs.recipe.schema.RecipeSchema;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.providers.number.BinomialDistributionGenerator;
@@ -26,7 +27,10 @@ public interface ItemProcessRecipeSchema {
     class ItemProcessKubeRecipe extends AnvilCraftKubeRecipe {
         public ItemProcessKubeRecipe requiresTag(String ingredient, int count) {
             this.computeIfAbsent(INGREDIENTS, ArrayList::new)
-                .add(ItemIngredientPredicate.Builder.item().of(TagKeyWrapper.fromString(ingredient, Registries.ITEM)).withCount(count).build());
+                .add(ItemIngredientPredicate.Builder.item()
+                    .of(BuiltInRegistries.ITEM, TagKeyWrapper.fromString(ingredient, Registries.ITEM))
+                    .withCount(count)
+                    .build());
             this.save();
             return this;
         }
@@ -37,14 +41,14 @@ public interface ItemProcessRecipeSchema {
 
         public ItemProcessKubeRecipe requires(ItemStack ingredient) {
             this.computeIfAbsent(INGREDIENTS, ArrayList::new)
-                .add(ItemIngredientPredicate.Builder.item().of(ingredient).build());
+                .add(ItemIngredientPredicate.Builder.item().of(toItemStackTemplate(ingredient)).build());
             this.save();
             return this;
         }
 
         public ItemProcessKubeRecipe result(ItemStack result, NumberProvider count) {
             this.computeIfAbsent(RESULTS, ArrayList::new)
-                .add(ChanceItemStack.of(result, count));
+                .add(ChanceItemStack.of(toItemStackTemplate(result), count));
             this.save();
             return this;
         }

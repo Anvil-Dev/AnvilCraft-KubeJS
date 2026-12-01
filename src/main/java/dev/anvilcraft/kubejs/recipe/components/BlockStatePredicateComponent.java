@@ -6,16 +6,16 @@ import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.latvian.mods.kubejs.recipe.component.RecipeComponent;
 import dev.latvian.mods.kubejs.recipe.component.RecipeComponentType;
 import dev.latvian.mods.rhino.type.TypeInfo;
+import net.minecraft.resources.ResourceKey;
 
 public record BlockStatePredicateComponent() implements RecipeComponent<BlockStatePredicate> {
     public static final BlockStatePredicateComponent INSTANCE = new BlockStatePredicateComponent();
-    public static final RecipeComponentType<BlockStatePredicate> TYPE = RecipeComponentType.unit(
-        AnvilCraft.of("block_state_predicate"),
-        INSTANCE
+    public static final ResourceKey<RecipeComponentType<?>> TYPE = RecipeComponentType.key(
+        AnvilCraft.of("block_state_predicate")
     );
 
     @Override
-    public RecipeComponentType<?> type() {
+    public ResourceKey<RecipeComponentType<?>> type() {
         return TYPE;
     }
 

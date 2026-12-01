@@ -11,6 +11,7 @@ import dev.dubhe.anvilcraft.api.recipe.result.modifier.IResultModifier;
 import dev.latvian.mods.kubejs.recipe.RecipeKey;
 import dev.latvian.mods.kubejs.recipe.schema.KubeRecipeFactory;
 import dev.latvian.mods.kubejs.recipe.schema.RecipeSchema;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -43,7 +44,9 @@ public interface MultipleToOneSmithingRecipeSchema {
         public MultipleToOneSmithingKubeRecipe materialTag(String tag) {
             this.setValue(
                 MATERIAL,
-                ItemIngredientPredicate.Builder.item().of(TagKeyWrapper.fromString(tag, Registries.ITEM)).build()
+                ItemIngredientPredicate.Builder.item()
+                    .of(BuiltInRegistries.ITEM, TagKeyWrapper.fromString(tag, Registries.ITEM))
+                    .build()
             );
             this.save();
             return this;
@@ -57,14 +60,16 @@ public interface MultipleToOneSmithingRecipeSchema {
 
         public MultipleToOneSmithingKubeRecipe input(ItemStack input) {
             this.computeIfAbsent(INPUTS, ArrayList::new)
-                .add(ItemIngredientPredicate.Builder.item().of(input).build());
+                .add(ItemIngredientPredicate.Builder.item().of(toItemStackTemplate(input)).build());
             this.save();
             return this;
         }
 
         public MultipleToOneSmithingKubeRecipe inputTag(String tag) {
             this.computeIfAbsent(INPUTS, ArrayList::new)
-                .add(ItemIngredientPredicate.Builder.item().of(TagKeyWrapper.fromString(tag, Registries.ITEM)).build());
+                .add(ItemIngredientPredicate.Builder.item()
+                    .of(BuiltInRegistries.ITEM, TagKeyWrapper.fromString(tag, Registries.ITEM))
+                    .build());
             this.save();
             return this;
         }

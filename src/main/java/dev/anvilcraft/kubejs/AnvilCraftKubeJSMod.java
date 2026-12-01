@@ -2,7 +2,7 @@ package dev.anvilcraft.kubejs;
 
 import com.mojang.logging.LogUtils;
 import dev.anvilcraft.kubejs.event.CheckIntegrationLoadedEventListener;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import org.slf4j.Logger;
@@ -16,7 +16,7 @@ public class AnvilCraftKubeJSMod {
         NeoForge.EVENT_BUS.register(CheckIntegrationLoadedEventListener.class);
     }
 
-    public static ResourceLocation of(String path) {
-        return ResourceLocation.fromNamespaceAndPath(AnvilCraftKubeJSMod.MOD_ID, path);
+    public static Identifier of(String path) {
+        return Identifier.fromNamespaceAndPath(AnvilCraftKubeJSMod.MOD_ID, path);
     }
 }

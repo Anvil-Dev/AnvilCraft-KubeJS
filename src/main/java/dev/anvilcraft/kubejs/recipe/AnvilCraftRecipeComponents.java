@@ -2,31 +2,34 @@ package dev.anvilcraft.kubejs.recipe;
 
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import dev.anvilcraft.kubejs.recipe.celestial.SpecialCelestialResources;
 import dev.anvilcraft.lib.v2.codec.CodecUtil;
 import dev.anvilcraft.lib.v2.multiblock.dynamic.definition.MultiblockDefinition;
 import dev.anvilcraft.lib.v2.recipe.outcome.IRecipeOutcome;
 import dev.anvilcraft.lib.v2.recipe.predicate.IRecipePredicate;
 import dev.anvilcraft.lib.v2.recipe.trigger.IRecipeTrigger;
+import dev.anvilcraft.lib.v2.util.predicate.WeightedChanceBlockStates;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.api.recipe.result.RecipeResult;
 import dev.dubhe.anvilcraft.api.recipe.result.modifier.IResultModifier;
 import dev.dubhe.anvilcraft.block.entity.celestial.CelestialTravelData;
 import dev.dubhe.anvilcraft.block.entity.celestial.LiquidCoverage;
-import dev.dubhe.anvilcraft.block.entity.celestial.PlanetResourceRecipe;
-import dev.dubhe.anvilcraft.block.entity.celestial.TempleDemandRecipe;
 import dev.dubhe.anvilcraft.recipe.LaserHitRecipe;
 import dev.dubhe.anvilcraft.recipe.anvil.collision.BlockTransform;
 import dev.dubhe.anvilcraft.recipe.anvil.outcome.ProduceHeat;
 import dev.dubhe.anvilcraft.recipe.anvil.predicate.block.HasAnvil;
 import dev.dubhe.anvilcraft.recipe.anvil.procedural.ProceduralProcessStep;
 import dev.dubhe.anvilcraft.recipe.anvil.util.Distance;
+import dev.dubhe.anvilcraft.recipe.celestial.PlanetResourceRecipe;
+import dev.dubhe.anvilcraft.recipe.celestial.TempleDemandRecipe;
 import dev.dubhe.anvilcraft.recipe.frost.FrostSmithingOption;
 import dev.dubhe.anvilcraft.recipe.frost.IFrostMaterialPredicate;
 import dev.dubhe.anvilcraft.recipe.mineral.AroundRequirement;
 import dev.dubhe.anvilcraft.recipe.mineral.HeightRange;
 import dev.dubhe.anvilcraft.recipe.mineral.MineralFountainHeat;
 import dev.dubhe.anvilcraft.recipe.multiblock.ModifySpawnerAction;
+import dev.dubhe.anvilcraft.recipe.multiblock.MultiblockUtil;
 import dev.dubhe.anvilcraft.recipe.transform.NumericTagValuePredicate;
 import dev.dubhe.anvilcraft.recipe.transform.TagModification;
 import dev.dubhe.anvilcraft.recipe.transform.TransformOptions;
@@ -35,23 +38,25 @@ import dev.dubhe.anvilcraft.util.FluidStackPredicate;
 import dev.latvian.mods.kubejs.recipe.component.RecipeComponent;
 import dev.latvian.mods.kubejs.recipe.component.RecipeComponentType;
 import dev.latvian.mods.rhino.type.TypeInfo;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.ColorRGBA;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
-import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidStackTemplate;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Function;
 
 public class AnvilCraftRecipeComponents {
-    private static final List<RecipeComponentType<?>> TYPES = new ArrayList<>();
-    public static final List<RecipeComponentType<?>> ALL_TYPES = Collections.unmodifiableList(TYPES);
+    private static final List<RecipeComponent<?>> COMPONENTS = new ArrayList<>();
+    public static final List<RecipeComponent<?>> ALL_COMPONENTS = Collections.unmodifiableList(COMPONENTS);
 
-    private static final Codec<List<FluidStack>> CAULDRON_TRANSFORMS_CODEC = Codec
-        .either(FluidStack.CODEC, FluidStack.CODEC.listOf())
+    private static final Codec<List<FluidStackTemplate>> CAULDRON_TRANSFORMS_CODEC = Codec
+        .either(FluidStackTemplate.CODEC, FluidStackTemplate.CODEC.listOf())
         .xmap(
             either -> either.map(List::of, Function.identity()),
             transforms -> transforms.size() == 1 ? Either.left(transforms.getFirst()) : Either.right(transforms)
@@ -60,10 +65,22 @@ public class AnvilCraftRecipeComponents {
     private static final Codec<LiquidCoverage> LIQUID_COVERAGE_CODEC = Codec.STRING
         .xmap(LiquidCoverage::fromName, LiquidCoverage::getSerializedName);
 
-    public static final RecipeComponent<ResourceLocation> RESOURCE_LOCATION = register(
-        "resource_location",
-        ResourceLocation.CODEC,
-        ResourceLocation.class
+    private static final Codec<ColorRGBA> ATMOSPHERE_COLOR_CODEC = Codec.STRING.comapFlatMap(
+        value -> {
+            if (!value.startsWith("#")) return DataResult.error(() -> "Not a color code: " + value);
+            try {
+                return DataResult.success(new ColorRGBA((int) Long.parseLong(value.substring(1), 16)));
+            } catch (NumberFormatException exception) {
+                return DataResult.error(() -> "Exception parsing color code: " + exception.getMessage());
+            }
+        },
+        color -> String.format(Locale.ROOT, "#%08X", color.rgba())
+    );
+
+    public static final RecipeComponent<Identifier> IDENTIFIER = register(
+        "identifier",
+        Identifier.CODEC,
+        Identifier.class
     );
     public static final RecipeComponent<IRecipeTrigger> TRIGGER = register(
         "trigger",
@@ -85,10 +102,20 @@ public class AnvilCraftRecipeComponents {
         FluidStackPredicate.CODEC,
         FluidStackPredicate.class
     );
-    public static final RecipeComponent<List<FluidStack>> CAULDRON_TRANSFORMS = register(
+    public static final RecipeComponent<FluidStackTemplate> FLUID_STACK_TEMPLATE = register(
+        "fluid_stack_template",
+        FluidStackTemplate.CODEC,
+        FluidStackTemplate.class
+    );
+    public static final RecipeComponent<List<FluidStackTemplate>> CAULDRON_TRANSFORMS = register(
         "cauldron_transforms",
         CAULDRON_TRANSFORMS_CODEC,
         List.class
+    );
+    public static final RecipeComponent<WeightedChanceBlockStates> WEIGHTED_CHANCE_BLOCK_STATES = register(
+        "weighted_chance_block_states",
+        WeightedChanceBlockStates.CODEC.codec(),
+        WeightedChanceBlockStates.class
     );
     public static final RecipeComponent<HasAnvil> HAS_ANVIL = register(
         "has_anvil",
@@ -107,7 +134,7 @@ public class AnvilCraftRecipeComponents {
     );
     public static final RecipeComponent<MultiblockDefinition> MULTIBLOCK_DEFINITION = register(
         "multiblock_definition",
-        MultiblockDefinition.CODEC.codec(),
+        MultiblockUtil.DEFINITION_CODEC,
         MultiblockDefinition.class
     );
     public static final RecipeComponent<ModifySpawnerAction> MODIFY_SPAWNER_ACTION = register(
@@ -247,7 +274,7 @@ public class AnvilCraftRecipeComponents {
     );
     public static final RecipeComponent<ColorRGBA> COLOR_RGBA = register(
         "color_rgba",
-        ColorRGBA.CODEC,
+        ATMOSPHERE_COLOR_CODEC,
         ColorRGBA.class
     );
     public static final RecipeComponent<LiquidCoverage> LIQUID_COVERAGE = register(
@@ -267,17 +294,14 @@ public class AnvilCraftRecipeComponents {
     );
 
     private static <T> RecipeComponent<T> register(String name, Codec<T> codec, Class<?> typeClass) {
-        TypeInfo typeInfo = TypeInfo.of(typeClass);
-        RecipeComponentType.Unit<T> componentType = RecipeComponentType.unit(
-            AnvilCraft.of(name),
-            type -> new SimpleComponent<>(type, codec, typeInfo, name)
-        );
-        TYPES.add(componentType);
-        return componentType.instance();
+        ResourceKey<RecipeComponentType<?>> key = RecipeComponentType.key(AnvilCraft.of(name));
+        RecipeComponent<T> component = new SimpleComponent<>(key, codec, TypeInfo.of(typeClass), name);
+        COMPONENTS.add(component);
+        return component;
     }
 
     private record SimpleComponent<T>(
-        RecipeComponentType<T> type,
+        ResourceKey<RecipeComponentType<?>> type,
         Codec<T> codec,
         TypeInfo typeInfo,
         String name

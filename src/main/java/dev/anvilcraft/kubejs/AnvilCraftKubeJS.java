@@ -22,7 +22,6 @@ import dev.anvilcraft.kubejs.recipe.anvil.NeutronIrradiationRecipeSchema;
 import dev.anvilcraft.kubejs.recipe.anvil.ProceduralProcessRecipeSchema;
 import dev.anvilcraft.kubejs.recipe.anvil.SolidLiquidRecipeSchema;
 import dev.anvilcraft.kubejs.recipe.anvil.SqueezingRecipeSchema;
-import dev.anvilcraft.kubejs.recipe.anvil.StampingUniqueItemsRecipeSchema;
 import dev.anvilcraft.kubejs.recipe.anvil.SuperHeatingRecipeSchema;
 import dev.anvilcraft.kubejs.recipe.anvil.TimeWarpRecipeSchema;
 import dev.anvilcraft.kubejs.recipe.celestial.PlanetResourceRecipeSchema;
@@ -55,15 +54,13 @@ import dev.anvilcraft.lib.v2.util.predicate.BlockStatePredicate;
 import dev.anvilcraft.lib.v2.util.predicate.ChanceBlockState;
 import dev.anvilcraft.lib.v2.util.predicate.ChanceItemStack;
 import dev.anvilcraft.lib.v2.util.predicate.ItemIngredientPredicate;
+import dev.anvilcraft.lib.v2.util.predicate.WeightedChanceBlockStates;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.api.heat.HeatTier;
 import dev.dubhe.anvilcraft.api.portal.PortalType;
 import dev.dubhe.anvilcraft.api.recipe.result.RecipeResult;
 import dev.dubhe.anvilcraft.block.entity.celestial.CelestialTravelData;
 import dev.dubhe.anvilcraft.block.entity.celestial.LiquidCoverage;
-import dev.dubhe.anvilcraft.block.entity.celestial.PlanetResourceRecipe;
-import dev.dubhe.anvilcraft.block.entity.celestial.SpecialCelestialBodyRecipe;
-import dev.dubhe.anvilcraft.block.entity.celestial.TempleDemandRecipe;
 import dev.dubhe.anvilcraft.recipe.LaserHitRecipe;
 import dev.dubhe.anvilcraft.recipe.anvil.collision.BlockTransform;
 import dev.dubhe.anvilcraft.recipe.anvil.outcome.ProduceHeat;
@@ -71,6 +68,9 @@ import dev.dubhe.anvilcraft.recipe.anvil.predicate.block.HasAnvil;
 import dev.dubhe.anvilcraft.recipe.anvil.predicate.block.HasCauldron;
 import dev.dubhe.anvilcraft.recipe.anvil.procedural.ProceduralProcessStep;
 import dev.dubhe.anvilcraft.recipe.anvil.util.Distance;
+import dev.dubhe.anvilcraft.recipe.celestial.PlanetResourceRecipe;
+import dev.dubhe.anvilcraft.recipe.celestial.SpecialCelestialBodyRecipe;
+import dev.dubhe.anvilcraft.recipe.celestial.TempleDemandRecipe;
 import dev.dubhe.anvilcraft.recipe.frost.FrostSmithingOption;
 import dev.dubhe.anvilcraft.recipe.mineral.AroundRequirement;
 import dev.dubhe.anvilcraft.recipe.mineral.HeightRange;
@@ -82,7 +82,7 @@ import dev.dubhe.anvilcraft.recipe.transform.TransformOptions;
 import dev.dubhe.anvilcraft.util.FluidStackPredicate;
 import dev.latvian.mods.kubejs.plugin.ClassFilter;
 import dev.latvian.mods.kubejs.plugin.KubeJSPlugin;
-import dev.latvian.mods.kubejs.recipe.component.RecipeComponentType;
+import dev.latvian.mods.kubejs.recipe.component.RecipeComponent;
 import dev.latvian.mods.kubejs.recipe.component.RecipeComponentTypeRegistry;
 import dev.latvian.mods.kubejs.recipe.schema.RecipeSchemaRegistry;
 import dev.latvian.mods.kubejs.script.BindingRegistry;
@@ -101,6 +101,7 @@ public class AnvilCraftKubeJS implements KubeJSPlugin {
     public void registerBindings(BindingRegistry bindings) {
         bindings.add("ChanceItemStack", ChanceItemStack.class);
         bindings.add("ChanceBlockState", ChanceBlockState.class);
+        bindings.add("WeightedChanceBlockStates", WeightedChanceBlockStates.class);
         bindings.add("BlockStatePredicate", BlockStatePredicate.class);
         bindings.add("ItemIngredientPredicate", ItemIngredientPredicate.class);
         bindings.add("FluidStackPredicate", FluidStackPredicate.class);
@@ -141,13 +142,13 @@ public class AnvilCraftKubeJS implements KubeJSPlugin {
 
     @Override
     public void registerRecipeComponents(RecipeComponentTypeRegistry registry) {
-        registry.register(BlockStatePredicateComponent.TYPE);
-        registry.register(ChanceBlockStateComponent.TYPE);
-        registry.register(ChanceItemStackComponent.TYPE);
-        registry.register(ItemIngredientPredicateComponent.TYPE);
-        registry.register(IngredientListComponent.TYPE);
-        for (RecipeComponentType<?> type : AnvilCraftRecipeComponents.ALL_TYPES) {
-            registry.register(type);
+        registry.unit(BlockStatePredicateComponent.INSTANCE);
+        registry.unit(ChanceBlockStateComponent.INSTANCE);
+        registry.unit(ChanceItemStackComponent.INSTANCE);
+        registry.unit(ItemIngredientPredicateComponent.INSTANCE);
+        registry.unit(IngredientListComponent.INSTANCE);
+        for (RecipeComponent<?> component : AnvilCraftRecipeComponents.ALL_COMPONENTS) {
+            registry.unit(component);
         }
     }
 
@@ -162,7 +163,7 @@ public class AnvilCraftKubeJS implements KubeJSPlugin {
         registry.register(AnvilCraft.of("item_compress"), ItemCompressRecipeSchema.SCHEMA);
         registry.register(AnvilCraft.of("unpack"), ItemProcessRecipeSchema.SCHEMA);
         registry.register(AnvilCraft.of("stamping"), ItemProcessRecipeSchema.SCHEMA);
-        registry.register(AnvilCraft.of("stamping_unique_items"), StampingUniqueItemsRecipeSchema.SCHEMA);
+        registry.register(AnvilCraft.of("stamping_diff"), ItemProcessRecipeSchema.SCHEMA);
         registry.register(AnvilCraft.of("mesh"), ItemProcessRecipeSchema.SCHEMA);
 
         registry.register(AnvilCraft.of("super_heating"), SuperHeatingRecipeSchema.SCHEMA);

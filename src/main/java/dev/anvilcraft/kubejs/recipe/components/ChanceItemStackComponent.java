@@ -6,16 +6,16 @@ import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.latvian.mods.kubejs.recipe.component.RecipeComponent;
 import dev.latvian.mods.kubejs.recipe.component.RecipeComponentType;
 import dev.latvian.mods.rhino.type.TypeInfo;
+import net.minecraft.resources.ResourceKey;
 
 public record ChanceItemStackComponent() implements RecipeComponent<ChanceItemStack> {
     public static final ChanceItemStackComponent INSTANCE = new ChanceItemStackComponent();
-    public static final RecipeComponentType<ChanceItemStack> TYPE = RecipeComponentType.unit(
-        AnvilCraft.of("chance_item_stack"),
-        INSTANCE
+    public static final ResourceKey<RecipeComponentType<?>> TYPE = RecipeComponentType.key(
+        AnvilCraft.of("chance_item_stack")
     );
 
     @Override
-    public RecipeComponentType<?> type() {
+    public ResourceKey<RecipeComponentType<?>> type() {
         return TYPE;
     }
 

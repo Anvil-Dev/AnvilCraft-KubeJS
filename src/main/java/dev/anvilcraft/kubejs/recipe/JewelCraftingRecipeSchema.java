@@ -43,7 +43,7 @@ public interface JewelCraftingRecipeSchema {
         }
     }
 
-    RecipeKey<List<Ingredient>> INGREDIENTS = IngredientListComponent.TYPE.inputKey("ingredients").defaultOptional();
+    RecipeKey<List<Ingredient>> INGREDIENTS = IngredientListComponent.INSTANCE.inputKey("ingredients").defaultOptional();
     RecipeKey<ItemStack> RESULT = ItemStackComponent.ITEM_STACK.outputKey("result").defaultOptional();
     RecipeKey<Boolean> HAS_VANISHING_CURSE = BooleanComponent.BOOLEAN.otherKey("has_vanishing_curse").optional(true);
 

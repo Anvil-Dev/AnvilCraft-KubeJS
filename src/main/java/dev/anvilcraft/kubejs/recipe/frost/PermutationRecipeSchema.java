@@ -14,6 +14,7 @@ import dev.dubhe.anvilcraft.recipe.frost.PermutationRecipe;
 import dev.latvian.mods.kubejs.recipe.RecipeKey;
 import dev.latvian.mods.kubejs.recipe.schema.KubeRecipeFactory;
 import dev.latvian.mods.kubejs.recipe.schema.RecipeSchema;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
@@ -31,14 +32,14 @@ public interface PermutationRecipeSchema {
         }
 
         public PermutationKubeRecipe input(ItemStack input) {
-            this.setValue(INPUT, ItemIngredientPredicate.Builder.item().of(input).build());
+            this.setValue(INPUT, ItemIngredientPredicate.Builder.item().of(toItemStackTemplate(input)).build());
             this.save();
             return this;
         }
 
         public PermutationKubeRecipe inputTag(String tag) {
             this.setValue(INPUT, ItemIngredientPredicate.Builder.item()
-                .of(TagKeyWrapper.fromString(tag, Registries.ITEM))
+                .of(BuiltInRegistries.ITEM, TagKeyWrapper.fromString(tag, Registries.ITEM))
                 .build());
             this.save();
             return this;
