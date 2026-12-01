@@ -34,6 +34,6 @@ public record IngredientListComponent() implements RecipeComponent<List<Ingredie
 
     @Override
     public String toString() {
-        return "block_state_predicate";
+        return "ingredient_list";
     }
 }

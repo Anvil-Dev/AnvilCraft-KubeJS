@@ -3,12 +3,12 @@ minecraft = "1.21.1"
 neoForge = "21.1.238"
 parchment = "2024.11.17"
 
-anvillib = "2.0.0"
-ageratum = "0.0.1+build.152"
-anvilcraft = "1.6.0+snapshot.3008"
+anvillib = "2.0.1+snapshot.703"
+ageratum = "1.0.0"
+anvilcraft = "1.6.0"
 
 rhino = "2101.2.8-build.91"
-kubejs = "2101.7.2-build.381"
+kubejs = "2101.7.2-build.382"
 probejs = "8304356"
 
 modDevGradle = "2.0.147"

@@ -1,8 +1,8 @@
 package dev.anvilcraft.kubejs.recipe.transform;
 
-import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.anvilcraft.kubejs.recipe.AnvilCraftRecipeComponents;
 import dev.anvilcraft.kubejs.recipe.IDRecipeConstructor;
+import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.recipe.transform.NumericTagValuePredicate;
 import dev.dubhe.anvilcraft.recipe.transform.TagModification;
 import dev.dubhe.anvilcraft.recipe.transform.TransformOptions;
@@ -67,15 +67,16 @@ public interface MobTransformRecipeSchema {
     RecipeKey<List<TransformResult>> RESULTS = AnvilCraftRecipeComponents.TRANSFORM_RESULT
         .asList().outputKey("results").defaultOptional();
     RecipeKey<List<NumericTagValuePredicate>> NUMERIC_TAG_VALUE_PREDICATES = AnvilCraftRecipeComponents.NUMERIC_TAG_VALUE_PREDICATE
-        .asList().otherKey("tagPredicates").defaultOptional();
+        .asList().otherKey("tag_predicates").optional(List.of());
     RecipeKey<List<TagModification>> TAG_MODIFICATIONS = AnvilCraftRecipeComponents.TAG_MODIFICATION
-        .asList().outputKey("tagModifications").defaultOptional();
+        .asList().outputKey("tag_modifications").optional(List.of());
     RecipeKey<List<TransformOptions>> TRANSFORM_OPTIONS = AnvilCraftRecipeComponents.TRANSFORM_OPTIONS
-        .asList().outputKey("transformOptions").defaultOptional();
+        .asList().outputKey("transform_options").optional(List.of());
 
     RecipeSchema SCHEMA = new RecipeSchema(INPUT, RESULTS, NUMERIC_TAG_VALUE_PREDICATES, TAG_MODIFICATIONS, TRANSFORM_OPTIONS)
         .factory(new KubeRecipeFactory(AnvilCraft.of("mob_transform"), MobTransformKubeRecipe.class, MobTransformKubeRecipe::new))
         .constructor(INPUT, RESULTS, NUMERIC_TAG_VALUE_PREDICATES, TAG_MODIFICATIONS, TRANSFORM_OPTIONS)
+        .constructor(INPUT, RESULTS)
         .constructor(new IDRecipeConstructor())
         .constructor();
 }

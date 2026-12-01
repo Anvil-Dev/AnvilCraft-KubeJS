@@ -3,16 +3,16 @@ package dev.anvilcraft.kubejs.recipe.anvil;
 import dev.anvilcraft.kubejs.recipe.AnvilCraftKubeRecipe;
 import dev.anvilcraft.kubejs.recipe.AnvilCraftRecipeComponents;
 import dev.anvilcraft.kubejs.recipe.IDRecipeConstructor;
+import dev.anvilcraft.lib.v2.recipe.AnvilLibRecipe;
 import dev.anvilcraft.lib.v2.recipe.outcome.IRecipeOutcome;
-import dev.anvilcraft.lib.v2.recipe.outcome.SetBlock;
-import dev.anvilcraft.lib.v2.recipe.outcome.SpawnItem;
 import dev.anvilcraft.lib.v2.recipe.predicate.IRecipePredicate;
 import dev.anvilcraft.lib.v2.recipe.predicate.block.HasBlock;
 import dev.anvilcraft.lib.v2.recipe.predicate.block.HasBlockIngredient;
 import dev.anvilcraft.lib.v2.recipe.predicate.item.HasItem;
 import dev.anvilcraft.lib.v2.recipe.predicate.item.HasItemIngredient;
 import dev.anvilcraft.lib.v2.recipe.trigger.IRecipeTrigger;
-import dev.dubhe.anvilcraft.AnvilCraft;
+import dev.anvilcraft.lib.v2.recipe.outcome.SetBlock;
+import dev.anvilcraft.lib.v2.recipe.outcome.SpawnItem;
 import dev.dubhe.anvilcraft.recipe.anvil.outcome.DamageAnvil;
 import dev.dubhe.anvilcraft.recipe.anvil.predicate.block.HasCauldron;
 import dev.latvian.mods.kubejs.recipe.RecipeKey;
@@ -32,6 +32,8 @@ import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -81,6 +83,12 @@ public interface InWorldRecipeSchema {
 
         public InWorldKubeRecipe compatible(boolean compatible) {
             this.setValue(COMPATIBLE, compatible);
+            this.save();
+            return this;
+        }
+
+        public InWorldKubeRecipe maxEfficiency(int maxEfficiency) {
+            this.setValue(MAX_EFFICIENCY, maxEfficiency);
             this.save();
             return this;
         }
@@ -369,39 +377,19 @@ public interface InWorldRecipeSchema {
         }
 
         public InWorldKubeRecipe hasCauldron(String fluid) {
-            ResourceLocation rl = ResourceLocation.tryParse(fluid);
-            if (rl == null) {
-                ConsoleJS.SERVER.error("Invalid fluid: " + fluid);
-                return this;
-            }
-            return this.addPredicate(HasCauldron.builder().fluid(rl).offset(this.offset).build());
+            return this.hasCauldron(this.offset, fluid, 0);
         }
 
         public InWorldKubeRecipe hasCauldron(Vec3 offset, String fluid) {
-            ResourceLocation rl = ResourceLocation.tryParse(fluid);
-            if (rl == null) {
-                ConsoleJS.SERVER.error("Invalid fluid: " + fluid);
-                return this;
-            }
-            return this.addPredicate(HasCauldron.builder().fluid(rl).offset(offset).build());
+            return this.hasCauldron(offset, fluid, 0);
         }
 
         public InWorldKubeRecipe hasCauldron(double x, double y, double z, String fluid) {
-            ResourceLocation rl = ResourceLocation.tryParse(fluid);
-            if (rl == null) {
-                ConsoleJS.SERVER.error("Invalid fluid: " + fluid);
-                return this;
-            }
-            return this.addPredicate(HasCauldron.builder().fluid(rl).offset(new Vec3(x, y, z)).build());
+            return this.hasCauldron(new Vec3(x, y, z), fluid, 0);
         }
 
         public InWorldKubeRecipe hasCauldron(String fluid, int consume) {
-            ResourceLocation rl = ResourceLocation.tryParse(fluid);
-            if (rl == null) {
-                ConsoleJS.SERVER.error("Invalid fluid: " + fluid);
-                return this;
-            }
-            return this.addPredicate(HasCauldron.builder().fluid(rl).offset(this.offset).consume(consume).build());
+            return this.hasCauldron(this.offset, fluid, consume);
         }
 
         public InWorldKubeRecipe hasCauldron(Vec3 offset, String fluid, int consume) {
@@ -410,16 +398,16 @@ public interface InWorldRecipeSchema {
                 ConsoleJS.SERVER.error("Invalid fluid: " + fluid);
                 return this;
             }
-            return this.addPredicate(HasCauldron.builder().fluid(rl).offset(offset).consume(consume).build());
+            Fluid resolved = BuiltInRegistries.FLUID.get(rl);
+            if (resolved == Fluids.EMPTY) {
+                ConsoleJS.SERVER.error("Unknown fluid: " + fluid);
+                return this;
+            }
+            return this.addPredicate(HasCauldron.builder().fluid(resolved).offset(offset).consume(consume).build());
         }
 
         public InWorldKubeRecipe hasCauldron(double x, double y, double z, String fluid, int consume) {
-            ResourceLocation rl = ResourceLocation.tryParse(fluid);
-            if (rl == null) {
-                ConsoleJS.SERVER.error("Invalid fluid: " + fluid);
-                return this;
-            }
-            return this.addPredicate(HasCauldron.builder().fluid(rl).offset(new Vec3(x, y, z)).consume(consume).build());
+            return this.hasCauldron(new Vec3(x, y, z), fluid, consume);
         }
 
         public InWorldKubeRecipe hasCauldron(Block cauldron) {
@@ -534,9 +522,13 @@ public interface InWorldRecipeSchema {
         .key("compatible", ComponentRole.OTHER)
         .optional(true)
         .alwaysWrite();
+    RecipeKey<Integer> MAX_EFFICIENCY = NumberComponent.INT
+        .key("max_efficiency", ComponentRole.OTHER)
+        .optional(Integer.MAX_VALUE);
 
-    RecipeSchema SCHEMA = new RecipeSchema(ICON, TRIGGER, CONFLICTING, NON_CONFLICTING, OUTCOMES, PRIORITY, COMPATIBLE)
-        .factory(new KubeRecipeFactory(AnvilCraft.of("in_world"), InWorldKubeRecipe.class, InWorldKubeRecipe::new))
+    RecipeSchema SCHEMA = new RecipeSchema(ICON, TRIGGER, CONFLICTING, NON_CONFLICTING, OUTCOMES, PRIORITY, COMPATIBLE, MAX_EFFICIENCY)
+        .factory(new KubeRecipeFactory(AnvilLibRecipe.of("in_world_recipe"), InWorldKubeRecipe.class, InWorldKubeRecipe::new))
+        .constructor(ICON, TRIGGER, CONFLICTING, NON_CONFLICTING, OUTCOMES, PRIORITY, COMPATIBLE, MAX_EFFICIENCY)
         .constructor(ICON, TRIGGER, CONFLICTING, NON_CONFLICTING, OUTCOMES, PRIORITY, COMPATIBLE)
         .constructor(TRIGGER, CONFLICTING, NON_CONFLICTING, OUTCOMES)
         .constructor(new IDRecipeConstructor())

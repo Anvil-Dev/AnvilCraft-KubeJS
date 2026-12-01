@@ -1,292 +1,290 @@
 package dev.anvilcraft.kubejs.recipe;
 
+import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
+import dev.anvilcraft.kubejs.recipe.celestial.SpecialCelestialResources;
 import dev.anvilcraft.lib.v2.codec.CodecUtil;
+import dev.anvilcraft.lib.v2.multiblock.dynamic.definition.MultiblockDefinition;
 import dev.anvilcraft.lib.v2.recipe.outcome.IRecipeOutcome;
 import dev.anvilcraft.lib.v2.recipe.predicate.IRecipePredicate;
 import dev.anvilcraft.lib.v2.recipe.trigger.IRecipeTrigger;
 import dev.dubhe.anvilcraft.AnvilCraft;
-import dev.dubhe.anvilcraft.recipe.multiblock.BlockPattern;
+import dev.dubhe.anvilcraft.api.recipe.result.RecipeResult;
+import dev.dubhe.anvilcraft.api.recipe.result.modifier.IResultModifier;
+import dev.dubhe.anvilcraft.block.entity.celestial.CelestialTravelData;
+import dev.dubhe.anvilcraft.block.entity.celestial.LiquidCoverage;
+import dev.dubhe.anvilcraft.block.entity.celestial.PlanetResourceRecipe;
+import dev.dubhe.anvilcraft.block.entity.celestial.TempleDemandRecipe;
+import dev.dubhe.anvilcraft.recipe.LaserHitRecipe;
+import dev.dubhe.anvilcraft.recipe.anvil.collision.BlockTransform;
+import dev.dubhe.anvilcraft.recipe.anvil.outcome.ProduceHeat;
+import dev.dubhe.anvilcraft.recipe.anvil.predicate.block.HasAnvil;
+import dev.dubhe.anvilcraft.recipe.anvil.procedural.ProceduralProcessStep;
+import dev.dubhe.anvilcraft.recipe.anvil.util.Distance;
+import dev.dubhe.anvilcraft.recipe.frost.FrostSmithingOption;
+import dev.dubhe.anvilcraft.recipe.frost.IFrostMaterialPredicate;
+import dev.dubhe.anvilcraft.recipe.mineral.AroundRequirement;
+import dev.dubhe.anvilcraft.recipe.mineral.HeightRange;
+import dev.dubhe.anvilcraft.recipe.mineral.MineralFountainHeat;
+import dev.dubhe.anvilcraft.recipe.multiblock.ModifySpawnerAction;
 import dev.dubhe.anvilcraft.recipe.transform.NumericTagValuePredicate;
 import dev.dubhe.anvilcraft.recipe.transform.TagModification;
 import dev.dubhe.anvilcraft.recipe.transform.TransformOptions;
 import dev.dubhe.anvilcraft.recipe.transform.TransformResult;
+import dev.dubhe.anvilcraft.util.FluidStackPredicate;
 import dev.latvian.mods.kubejs.recipe.component.RecipeComponent;
 import dev.latvian.mods.kubejs.recipe.component.RecipeComponentType;
 import dev.latvian.mods.rhino.type.TypeInfo;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.ColorRGBA;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.Item;
+import net.neoforged.neoforge.fluids.FluidStack;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.function.Function;
 
 public class AnvilCraftRecipeComponents {
+    private static final List<RecipeComponentType<?>> TYPES = new ArrayList<>();
+    public static final List<RecipeComponentType<?>> ALL_TYPES = Collections.unmodifiableList(TYPES);
 
-    public static final RecipeComponent<ResourceLocation> RESOURCE_LOCATION = new RecipeComponent<>() {
-
-        public static final RecipeComponentType<ResourceLocation> TYPE = RecipeComponentType.unit(
-            AnvilCraft.of("resource_location"),
-            RESOURCE_LOCATION
+    private static final Codec<List<FluidStack>> CAULDRON_TRANSFORMS_CODEC = Codec
+        .either(FluidStack.CODEC, FluidStack.CODEC.listOf())
+        .xmap(
+            either -> either.map(List::of, Function.identity()),
+            transforms -> transforms.size() == 1 ? Either.left(transforms.getFirst()) : Either.right(transforms)
         );
 
-        @Override
-        public RecipeComponentType<?> type() {
-            return TYPE;
-        }
+    private static final Codec<LiquidCoverage> LIQUID_COVERAGE_CODEC = Codec.STRING
+        .xmap(LiquidCoverage::fromName, LiquidCoverage::getSerializedName);
 
-        @Override
-        public Codec<ResourceLocation> codec() {
-            return ResourceLocation.CODEC;
-        }
+    public static final RecipeComponent<ResourceLocation> RESOURCE_LOCATION = register(
+        "resource_location",
+        ResourceLocation.CODEC,
+        ResourceLocation.class
+    );
+    public static final RecipeComponent<IRecipeTrigger> TRIGGER = register(
+        "trigger",
+        IRecipeTrigger.CODEC,
+        IRecipeTrigger.class
+    );
+    public static final RecipeComponent<IRecipePredicate<?>> RECIPE_PREDICATE = register(
+        "recipe_predicate",
+        IRecipePredicate.CODEC,
+        IRecipePredicate.class
+    );
+    public static final RecipeComponent<IRecipeOutcome<?>> RECIPE_OUTCOME = register(
+        "recipe_outcome",
+        IRecipeOutcome.CODEC,
+        IRecipeOutcome.class
+    );
+    public static final RecipeComponent<FluidStackPredicate> FLUID_STACK_PREDICATE = register(
+        "fluid_stack_predicate",
+        FluidStackPredicate.CODEC,
+        FluidStackPredicate.class
+    );
+    public static final RecipeComponent<List<FluidStack>> CAULDRON_TRANSFORMS = register(
+        "cauldron_transforms",
+        CAULDRON_TRANSFORMS_CODEC,
+        List.class
+    );
+    public static final RecipeComponent<HasAnvil> HAS_ANVIL = register(
+        "has_anvil",
+        HasAnvil.CODEC.codec(),
+        HasAnvil.class
+    );
+    public static final RecipeComponent<ProduceHeat.HeatData> HEAT_DATA = register(
+        "heat_data",
+        ProduceHeat.HeatData.CODEC,
+        ProduceHeat.HeatData.class
+    );
+    public static final RecipeComponent<Distance> DISTANCE = register(
+        "distance",
+        Distance.CODEC,
+        Distance.class
+    );
+    public static final RecipeComponent<MultiblockDefinition> MULTIBLOCK_DEFINITION = register(
+        "multiblock_definition",
+        MultiblockDefinition.CODEC.codec(),
+        MultiblockDefinition.class
+    );
+    public static final RecipeComponent<ModifySpawnerAction> MODIFY_SPAWNER_ACTION = register(
+        "modify_spawner_action",
+        ModifySpawnerAction.CODEC.codec(),
+        ModifySpawnerAction.class
+    );
+    public static final RecipeComponent<EntityType<?>> ENTITY_TYPE = register(
+        "entity_type",
+        CodecUtil.ENTITY,
+        EntityType.class
+    );
+    public static final RecipeComponent<TransformResult> TRANSFORM_RESULT = register(
+        "transform_result",
+        TransformResult.CODEC,
+        TransformResult.class
+    );
+    public static final RecipeComponent<NumericTagValuePredicate> NUMERIC_TAG_VALUE_PREDICATE = register(
+        "numeric_tag_value_predicate",
+        NumericTagValuePredicate.CODEC,
+        NumericTagValuePredicate.class
+    );
+    public static final RecipeComponent<TagModification> TAG_MODIFICATION = register(
+        "tag_modification",
+        TagModification.CODEC,
+        TagModification.class
+    );
+    public static final RecipeComponent<TransformOptions> TRANSFORM_OPTIONS = register(
+        "transform_options",
+        TransformOptions.CODEC,
+        TransformOptions.class
+    );
+    public static final RecipeComponent<HeightRange> HEIGHT_RANGE = register(
+        "height_range",
+        HeightRange.CODEC,
+        HeightRange.class
+    );
+    public static final RecipeComponent<AroundRequirement> AROUND_REQUIREMENT = register(
+        "around_requirement",
+        AroundRequirement.CODEC,
+        AroundRequirement.class
+    );
+    public static final RecipeComponent<MineralFountainHeat> MINERAL_FOUNTAIN_HEAT = register(
+        "mineral_fountain_heat",
+        MineralFountainHeat.CODEC,
+        MineralFountainHeat.class
+    );
+    public static final RecipeComponent<BlockTransform> BLOCK_TRANSFORM = register(
+        "block_transform",
+        BlockTransform.CODEC,
+        BlockTransform.class
+    );
+    public static final RecipeComponent<ProceduralProcessStep> PROCEDURAL_PROCESS_STEP = register(
+        "procedural_process_step",
+        ProceduralProcessStep.CODEC,
+        ProceduralProcessStep.class
+    );
+    public static final RecipeComponent<LaserHitRecipe.LaserType> LASER_TYPE = register(
+        "laser_type",
+        LaserHitRecipe.LaserType.CODEC,
+        LaserHitRecipe.LaserType.class
+    );
+    public static final RecipeComponent<Item> ITEM = register(
+        "item",
+        CodecUtil.ITEM,
+        Item.class
+    );
+    public static final RecipeComponent<IResultModifier> RESULT_MODIFIER = register(
+        "result_modifier",
+        IResultModifier.CODEC,
+        IResultModifier.class
+    );
+    public static final RecipeComponent<RecipeResult> RECIPE_RESULT = register(
+        "recipe_result",
+        RecipeResult.CODEC,
+        RecipeResult.class
+    );
+    public static final RecipeComponent<List<RecipeResult>> RECIPE_RESULT_LIST = register(
+        "recipe_result_list",
+        RecipeResult.LIST_CODEC,
+        List.class
+    );
+    public static final RecipeComponent<IFrostMaterialPredicate> FROST_MATERIAL_PREDICATE = register(
+        "frost_material_predicate",
+        IFrostMaterialPredicate.CODEC,
+        IFrostMaterialPredicate.class
+    );
+    public static final RecipeComponent<FrostSmithingOption> FROST_SMITHING_OPTION = register(
+        "frost_smithing_option",
+        FrostSmithingOption.CODEC,
+        FrostSmithingOption.class
+    );
+    public static final RecipeComponent<PlanetResourceRecipe.Category> PLANET_RESOURCE_CATEGORY = register(
+        "planet_resource_category",
+        PlanetResourceRecipe.Category.CODEC,
+        PlanetResourceRecipe.Category.class
+    );
+    public static final RecipeComponent<PlanetResourceRecipe.MineralData> PLANET_MINERAL_DATA = register(
+        "planet_mineral_data",
+        PlanetResourceRecipe.MineralData.CODEC,
+        PlanetResourceRecipe.MineralData.class
+    );
+    public static final RecipeComponent<PlanetResourceRecipe.FluidData> PLANET_FLUID_DATA = register(
+        "planet_fluid_data",
+        PlanetResourceRecipe.FluidData.CODEC,
+        PlanetResourceRecipe.FluidData.class
+    );
+    public static final RecipeComponent<PlanetResourceRecipe.GiantData> PLANET_GIANT_DATA = register(
+        "planet_giant_data",
+        PlanetResourceRecipe.GiantData.CODEC,
+        PlanetResourceRecipe.GiantData.class
+    );
+    public static final RecipeComponent<PlanetResourceRecipe.BiologicalData> PLANET_BIOLOGICAL_DATA = register(
+        "planet_biological_data",
+        PlanetResourceRecipe.BiologicalData.CODEC,
+        PlanetResourceRecipe.BiologicalData.class
+    );
+    public static final RecipeComponent<PlanetResourceRecipe.OfferingData> PLANET_OFFERING_DATA = register(
+        "planet_offering_data",
+        PlanetResourceRecipe.OfferingData.CODEC,
+        PlanetResourceRecipe.OfferingData.class
+    );
+    public static final RecipeComponent<PlanetResourceRecipe.WastelandData> PLANET_WASTELAND_DATA = register(
+        "planet_wasteland_data",
+        PlanetResourceRecipe.WastelandData.CODEC,
+        PlanetResourceRecipe.WastelandData.class
+    );
+    public static final RecipeComponent<TempleDemandRecipe.Category> TEMPLE_DEMAND_CATEGORY = register(
+        "temple_demand_category",
+        TempleDemandRecipe.Category.CODEC,
+        TempleDemandRecipe.Category.class
+    );
+    public static final RecipeComponent<TempleDemandRecipe.Entry> TEMPLE_DEMAND_ENTRY = register(
+        "temple_demand_entry",
+        TempleDemandRecipe.Entry.CODEC,
+        TempleDemandRecipe.Entry.class
+    );
+    public static final RecipeComponent<ColorRGBA> COLOR_RGBA = register(
+        "color_rgba",
+        ColorRGBA.CODEC,
+        ColorRGBA.class
+    );
+    public static final RecipeComponent<LiquidCoverage> LIQUID_COVERAGE = register(
+        "liquid_coverage",
+        LIQUID_COVERAGE_CODEC,
+        LiquidCoverage.class
+    );
+    public static final RecipeComponent<SpecialCelestialResources> SPECIAL_CELESTIAL_RESOURCES = register(
+        "special_celestial_resources",
+        SpecialCelestialResources.CODEC,
+        SpecialCelestialResources.class
+    );
+    public static final RecipeComponent<CelestialTravelData> CELESTIAL_TRAVEL_DATA = register(
+        "celestial_travel_data",
+        CelestialTravelData.CODEC,
+        CelestialTravelData.class
+    );
 
-        @Override
-        public TypeInfo typeInfo() {
-            return TypeInfo.of(ResourceLocation.class);
-        }
-
-        @Override
-        public String toString() {
-            return "resource_location";
-        }
-    };
-
-    public static final RecipeComponent<IRecipeTrigger> TRIGGER = new RecipeComponent<>() {
-        public static final RecipeComponentType<IRecipeTrigger> TYPE = RecipeComponentType.unit(
-            AnvilCraft.of("trigger"),
-            TRIGGER
+    private static <T> RecipeComponent<T> register(String name, Codec<T> codec, Class<?> typeClass) {
+        TypeInfo typeInfo = TypeInfo.of(typeClass);
+        RecipeComponentType.Unit<T> componentType = RecipeComponentType.unit(
+            AnvilCraft.of(name),
+            type -> new SimpleComponent<>(type, codec, typeInfo, name)
         );
+        TYPES.add(componentType);
+        return componentType.instance();
+    }
 
-        @Override
-        public RecipeComponentType<?> type() {
-            return TYPE;
-        }
-
-        @Override
-        public Codec<IRecipeTrigger> codec() {
-            return IRecipeTrigger.CODEC;
-        }
-
-        @Override
-        public TypeInfo typeInfo() {
-            return TypeInfo.of(IRecipeTrigger.class);
-        }
-
+    private record SimpleComponent<T>(
+        RecipeComponentType<T> type,
+        Codec<T> codec,
+        TypeInfo typeInfo,
+        String name
+    ) implements RecipeComponent<T> {
         @Override
         public String toString() {
-            return "trigger";
+            return this.name;
         }
-    };
-
-    public static final RecipeComponent<IRecipePredicate<?>> RECIPE_PREDICATE = new RecipeComponent<>() {
-        public static final RecipeComponentType<IRecipePredicate<?>> TYPE = RecipeComponentType.unit(
-            AnvilCraft.of("recipe_predicate"),
-            RECIPE_PREDICATE
-        );
-
-        @Override
-        public RecipeComponentType<?> type() {
-            return TYPE;
-        }
-
-        @Override
-        public Codec<IRecipePredicate<?>> codec() {
-            return IRecipePredicate.CODEC;
-        }
-
-        @Override
-        public TypeInfo typeInfo() {
-            return TypeInfo.of(IRecipePredicate.class);
-        }
-
-        @Override
-        public String toString() {
-            return "recipe_predicate";
-        }
-    };
-
-    public static final RecipeComponent<IRecipeOutcome<?>> RECIPE_OUTCOME = new RecipeComponent<>() {
-        public static final RecipeComponentType<IRecipeOutcome<?>> TYPE = RecipeComponentType.unit(
-            AnvilCraft.of("recipe_outcome"),
-            RECIPE_OUTCOME
-        );
-
-        @Override
-        public RecipeComponentType<?> type() {
-            return TYPE;
-        }
-
-        @Override
-        public Codec<IRecipeOutcome<?>> codec() {
-            return IRecipeOutcome.CODEC;
-        }
-
-        @Override
-        public TypeInfo typeInfo() {
-            return TypeInfo.of(IRecipeOutcome.class);
-        }
-
-        @Override
-        public String toString() {
-            return "recipe_outcome";
-        }
-    };
-
-    public static final RecipeComponent<BlockPattern> BLOCK_PATTERN = new RecipeComponent<>() {
-        public static final RecipeComponentType<BlockPattern> TYPE = RecipeComponentType.unit(
-            AnvilCraft.of("block_pattern"),
-            BLOCK_PATTERN
-        );
-
-        @Override
-        public RecipeComponentType<?> type() {
-            return TYPE;
-        }
-
-        @Override
-        public Codec<BlockPattern> codec() {
-            return BlockPattern.CODEC;
-        }
-
-        @Override
-        public TypeInfo typeInfo() {
-            return TypeInfo.of(BlockPattern.class);
-        }
-
-        @Override
-        public String toString() {
-            return "block_pattern";
-        }
-    };
-
-    public static final RecipeComponent<EntityType<?>> ENTITY_TYPE = new RecipeComponent<>() {
-        public static final RecipeComponentType<EntityType<?>> TYPE = RecipeComponentType.unit(
-            AnvilCraft.of("entity_type"),
-            ENTITY_TYPE
-        );
-
-        @Override
-        public RecipeComponentType<?> type() {
-            return TYPE;
-        }
-
-        @Override
-        public Codec<EntityType<?>> codec() {
-            return CodecUtil.ENTITY;
-        }
-
-        @Override
-        public TypeInfo typeInfo() {
-            return TypeInfo.of(EntityType.class);
-        }
-
-        @Override
-        public String toString() {
-            return "entity_type";
-        }
-    };
-
-    public static final RecipeComponent<TransformResult> TRANSFORM_RESULT = new RecipeComponent<>() {
-        public static final RecipeComponentType<TransformResult> TYPE = RecipeComponentType.unit(
-            AnvilCraft.of("transform_result"),
-            TRANSFORM_RESULT
-        );
-
-        @Override
-        public RecipeComponentType<?> type() {
-            return TYPE;
-        }
-
-        @Override
-        public Codec<TransformResult> codec() {
-            return TransformResult.CODEC;
-        }
-
-        @Override
-        public TypeInfo typeInfo() {
-            return TypeInfo.of(TransformResult.class);
-        }
-
-        @Override
-        public String toString() {
-            return "transform_result";
-        }
-    };
-
-    public static final RecipeComponent<NumericTagValuePredicate> NUMERIC_TAG_VALUE_PREDICATE = new RecipeComponent<>() {
-        public static final RecipeComponentType<NumericTagValuePredicate> TYPE = RecipeComponentType.unit(
-            AnvilCraft.of("numeric_tag_value_predicate"),
-            NUMERIC_TAG_VALUE_PREDICATE
-        );
-
-        @Override
-        public RecipeComponentType<?> type() {
-            return TYPE;
-        }
-
-        @Override
-        public Codec<NumericTagValuePredicate> codec() {
-            return NumericTagValuePredicate.CODEC;
-        }
-
-        @Override
-        public TypeInfo typeInfo() {
-            return TypeInfo.of(NumericTagValuePredicate.class);
-        }
-
-        @Override
-        public String toString() {
-            return "numeric_tag_value_predicate";
-        }
-    };
-
-    public static final RecipeComponent<TagModification> TAG_MODIFICATION = new RecipeComponent<>() {
-        public static final RecipeComponentType<TagModification> TYPE = RecipeComponentType.unit(
-            AnvilCraft.of("tag_modification"),
-            TAG_MODIFICATION
-        );
-
-        @Override
-        public RecipeComponentType<?> type() {
-            return TYPE;
-        }
-
-        @Override
-        public Codec<TagModification> codec() {
-            return TagModification.CODEC;
-        }
-
-        @Override
-        public TypeInfo typeInfo() {
-            return TypeInfo.of(TagModification.class);
-        }
-
-        @Override
-        public String toString() {
-            return "tag_modification";
-        }
-    };
-
-    public static final RecipeComponent<TransformOptions> TRANSFORM_OPTIONS = new RecipeComponent<>() {
-        public static final RecipeComponentType<TransformOptions> TYPE = RecipeComponentType.unit(
-            AnvilCraft.of("transform_options"),
-            TRANSFORM_OPTIONS
-        );
-
-        @Override
-        public RecipeComponentType<?> type() {
-            return TYPE;
-        }
-
-        @Override
-        public Codec<TransformOptions> codec() {
-            return TransformOptions.CODEC;
-        }
-
-        @Override
-        public TypeInfo typeInfo() {
-            return TypeInfo.of(TransformOptions.class);
-        }
-
-        @Override
-        public String toString() {
-            return "transform_options";
-        }
-    };
+    }
 }

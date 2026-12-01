@@ -1,130 +1,86 @@
 package dev.anvilcraft.kubejs.recipe.anvil;
 
-import dev.anvilcraft.kubejs.recipe.AnvilCraftKubeRecipe;
 import dev.anvilcraft.kubejs.recipe.AnvilCraftRecipeComponents;
 import dev.anvilcraft.kubejs.recipe.IDRecipeConstructor;
-import dev.anvilcraft.kubejs.recipe.components.ChanceItemStackComponent;
 import dev.anvilcraft.kubejs.recipe.components.ItemIngredientPredicateComponent;
 import dev.anvilcraft.kubejs.wrapper.TagKeyWrapper;
-import dev.anvilcraft.lib.v2.util.predicate.ChanceItemStack;
 import dev.anvilcraft.lib.v2.util.predicate.ItemIngredientPredicate;
 import dev.dubhe.anvilcraft.AnvilCraft;
-import dev.dubhe.anvilcraft.recipe.anvil.predicate.block.HasCauldron;
-import dev.dubhe.anvilcraft.recipe.anvil.util.WrapUtils;
+import dev.dubhe.anvilcraft.api.heat.HeatTier;
+import dev.dubhe.anvilcraft.recipe.anvil.outcome.ProduceHeat;
+import dev.dubhe.anvilcraft.recipe.anvil.util.Distance;
 import dev.latvian.mods.kubejs.recipe.RecipeKey;
-import dev.latvian.mods.kubejs.recipe.component.ComponentRole;
-import dev.latvian.mods.kubejs.recipe.component.NumberComponent;
 import dev.latvian.mods.kubejs.recipe.schema.KubeRecipeFactory;
 import dev.latvian.mods.kubejs.recipe.schema.RecipeSchema;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.storage.loot.providers.number.BinomialDistributionGenerator;
-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
-import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public interface TimeWarpRecipeSchema {
+public interface TimeWarpRecipeSchema extends CauldronSchemaSupport {
     @SuppressWarnings({"unused"})
-    class TimeWarpKubeRecipe extends AnvilCraftKubeRecipe {
-        public TimeWarpKubeRecipe cauldron(ResourceLocation fluid) {
-            this.setValue(FLUID, fluid);
+    class TimeWarpKubeRecipe extends ItemCauldronKubeRecipe<TimeWarpKubeRecipe> {
+        public TimeWarpKubeRecipe heat(HeatTier tier, int duration) {
+            this.computeIfAbsent(HEAT, ArrayList::new).add(new ProduceHeat.HeatData(tier, duration));
             this.save();
             return this;
         }
 
-        public TimeWarpKubeRecipe cauldron(Block cauldron) {
-            return this.cauldron(WrapUtils.cauldron2Fluid(cauldron));
-        }
-
-        public TimeWarpKubeRecipe transform(ResourceLocation transform) {
-            this.setValue(TRANSFORM, transform);
+        public TimeWarpKubeRecipe distance(Distance distance) {
+            this.setValue(DISTANCE, distance);
             this.save();
             return this;
         }
 
-        public TimeWarpKubeRecipe transform(Block transform) {
-            return this.transform(WrapUtils.cauldron2Fluid(transform));
-        }
-
-        public TimeWarpKubeRecipe produceFluid(boolean produceFluid) {
-            if (!produceFluid) return this;
-            this.setValue(CONSUME, -1);
+        public TimeWarpKubeRecipe catalyst(ItemStack catalyst) {
+            this.computeIfAbsent(CATALYSTS, ArrayList::new)
+                .add(ItemIngredientPredicate.Builder.item().of(catalyst).build());
             this.save();
             return this;
         }
 
-        public TimeWarpKubeRecipe consumeFluid(boolean consumeFluid) {
-            if (!consumeFluid) return this;
-            this.setValue(CONSUME, 1);
+        public TimeWarpKubeRecipe catalystTag(String catalystTag, int count) {
+            this.computeIfAbsent(CATALYSTS, ArrayList::new)
+                .add(ItemIngredientPredicate.Builder.item()
+                    .of(TagKeyWrapper.fromString(catalystTag, Registries.ITEM))
+                    .withCount(count)
+                    .build());
             this.save();
             return this;
         }
 
-        public TimeWarpKubeRecipe requiresTag(String ingredient, int count) {
-            this.computeIfAbsent(INGREDIENTS, ArrayList::new)
-                .add(ItemIngredientPredicate.Builder.item().of(TagKeyWrapper.fromString(ingredient, Registries.ITEM)).withCount(count).build());
-            this.save();
-            return this;
-        }
-
-        public TimeWarpKubeRecipe requiresTag(String ingredient) {
-            return this.requiresTag(ingredient, 1);
-        }
-
-        public TimeWarpKubeRecipe requires(ItemStack ingredient) {
-            this.computeIfAbsent(INGREDIENTS, ArrayList::new)
-                .add(ItemIngredientPredicate.Builder.item().of(ingredient).build());
-            this.save();
-            return this;
-        }
-
-        public TimeWarpKubeRecipe result(ItemStack result, NumberProvider count) {
-            this.computeIfAbsent(RESULTS, ArrayList::new)
-                .add(ChanceItemStack.of(result, count));
-            this.save();
-            return this;
-        }
-
-        public TimeWarpKubeRecipe result(ItemStack result, float chance) {
-            return this.result(result, BinomialDistributionGenerator.binomial(result.getCount(), chance));
-        }
-
-        public TimeWarpKubeRecipe result(ItemStack result) {
-            return this.result(result, ConstantValue.exactly(result.getCount()));
-        }
-
-        @Override
-        protected void validate() {
+        public TimeWarpKubeRecipe catalystTag(String catalystTag) {
+            return this.catalystTag(catalystTag, 1);
         }
     }
 
-    RecipeKey<List<ItemIngredientPredicate>> INGREDIENTS = ItemIngredientPredicateComponent.INSTANCE
+    RecipeKey<List<ProduceHeat.HeatData>> HEAT = AnvilCraftRecipeComponents.HEAT_DATA
         .asList()
-        .key("ingredients", ComponentRole.INPUT)
-        .defaultOptional();
-    RecipeKey<List<ChanceItemStack>> RESULTS = ChanceItemStackComponent.INSTANCE
+        .otherKey("heat")
+        .optional(List.of());
+    RecipeKey<Distance> DISTANCE = AnvilCraftRecipeComponents.DISTANCE
+        .otherKey("distance")
+        .optional(Distance.DEFAULT);
+    RecipeKey<List<ItemIngredientPredicate>> CATALYSTS = ItemIngredientPredicateComponent.INSTANCE
         .asList()
-        .key("results", ComponentRole.OUTPUT)
-        .defaultOptional();
-    RecipeKey<ResourceLocation> FLUID = AnvilCraftRecipeComponents.RESOURCE_LOCATION
-        .key("fluid", ComponentRole.OUTPUT)
-        .optional(HasCauldron.EMPTY)
-        .alwaysWrite();
-    RecipeKey<Integer> CONSUME = NumberComponent.INT
-        .key("consume", ComponentRole.OUTPUT)
-        .optional(0)
-        .alwaysWrite();
-    RecipeKey<ResourceLocation> TRANSFORM = AnvilCraftRecipeComponents.RESOURCE_LOCATION
-        .key("transform", ComponentRole.OUTPUT)
-        .optional(HasCauldron.NULL)
-        .alwaysWrite();
+        .inputKey("catalysts")
+        .optional(List.of());
 
-    RecipeSchema SCHEMA = new RecipeSchema(INGREDIENTS, RESULTS, FLUID, CONSUME, TRANSFORM)
+    RecipeSchema SCHEMA = new RecipeSchema(
+        INGREDIENTS,
+        RESULTS,
+        FLUID,
+        CONSUME,
+        TRANSFORM,
+        CHANCE,
+        IGNITED,
+        HEAT,
+        DISTANCE,
+        CATALYSTS
+    )
         .factory(new KubeRecipeFactory(AnvilCraft.of("time_warp"), TimeWarpKubeRecipe.class, TimeWarpKubeRecipe::new))
+        .constructor(INGREDIENTS, RESULTS, FLUID, CONSUME, TRANSFORM, CHANCE, IGNITED, HEAT, DISTANCE, CATALYSTS)
         .constructor(INGREDIENTS, RESULTS, FLUID, CONSUME, TRANSFORM)
         .constructor(INGREDIENTS, RESULTS, FLUID, CONSUME)
         .constructor(INGREDIENTS, RESULTS, FLUID)

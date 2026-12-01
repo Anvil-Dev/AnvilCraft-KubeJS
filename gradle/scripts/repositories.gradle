@@ -19,10 +19,14 @@ repositories {
             includeGroup "dev.dubhe"
         }
     }
-    maven { // KubeJS, Rhino
-        name = "latvian.dev Maven"
-        url = "https://maven.latvian.dev/releases"
-        content {
+    exclusiveContent {
+        forRepositories(
+            maven { // KubeJS, Rhino
+                name = "latvian.dev Maven"
+                url = "https://maven.latvian.dev/releases"
+            }
+        )
+        filter {
             includeGroup "dev.latvian.mods"
             includeGroup "dev.latvian.apps"
         }

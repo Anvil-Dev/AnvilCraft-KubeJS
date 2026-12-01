@@ -14,6 +14,7 @@ import dev.latvian.mods.kubejs.recipe.schema.KubeRecipeFactory;
 import dev.latvian.mods.kubejs.recipe.schema.RecipeSchema;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.loot.providers.number.BinomialDistributionGenerator;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
 
@@ -46,6 +47,10 @@ public interface ItemProcessRecipeSchema {
                 .add(ChanceItemStack.of(result, count));
             this.save();
             return this;
+        }
+
+        public ItemProcessKubeRecipe result(ItemStack result, float chance) {
+            return this.result(result, BinomialDistributionGenerator.binomial(result.getCount(), chance));
         }
 
         public ItemProcessKubeRecipe result(ItemStack result) {

@@ -37,7 +37,7 @@ jobs:
           file: gradle/libs.versions.toml
           fields: |
             versions.minecraft
-            versions.neoforge
+            versions.neoForge
             versions.anvillib
             versions.ageratum
             versions.anvilcraft
