@@ -87,7 +87,6 @@ public interface PlanetResourceRecipeSchema {
             PlanetResourceKubeRecipe.class,
             PlanetResourceKubeRecipe::new
         ))
-        .constructor(CATEGORY)
         .constructor(new IDRecipeConstructor())
         .constructor();
 }

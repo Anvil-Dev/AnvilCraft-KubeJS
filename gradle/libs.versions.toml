@@ -8,6 +8,7 @@ anvilcraft = "1.6.0"
 
 rhino = "2101.2.8-build.91"
 kubejs = "26.1.2-8.0.8"
+betterAdvancedTooltips = "2601.1.0-build.11"
 
 modDevGradle = "2.0.147"
 lombok = "9.2.0"
@@ -21,6 +22,7 @@ anvilcraft = { group = "dev.dubhe", name = "anvilcraft-neoforge-26.1.2", version
 
 rhino = { group = "dev.latvian.mods", name = "rhino", version.ref = "rhino" }
 kubejs = { group = "dev.latvian.mods", name = "kubejs-neoforge", version.ref = "kubejs" }
+betterAdvancedTooltips = { group = "dev.latvian.mods", name = "better-advanced-tooltips", version.ref = "betterAdvancedTooltips" }
 
 [plugins]
 modDevGradle = { id = "net.neoforged.moddev", version.ref = "modDevGradle" }

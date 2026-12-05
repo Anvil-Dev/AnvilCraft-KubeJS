@@ -70,8 +70,8 @@ public interface FluidMixingRecipeSchema {
     RecipeSchema SCHEMA = new RecipeSchema(INGREDIENTS, RESULTS, FLUID_RESULTS, CONSUME_MAXIMUM)
         .factory(new KubeRecipeFactory(AnvilCraft.of("fluid_mixing"), FluidMixingKubeRecipe.class, FluidMixingKubeRecipe::new))
         .constructor(INGREDIENTS, RESULTS, FLUID_RESULTS, CONSUME_MAXIMUM)
+        .constructor(INGREDIENTS, RESULTS, FLUID_RESULTS)
         .constructor(INGREDIENTS, FLUID_RESULTS)
-        .constructor(INGREDIENTS, RESULTS)
         .constructor(new IDRecipeConstructor())
         .constructor();
 }

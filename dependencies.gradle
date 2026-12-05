@@ -15,4 +15,5 @@ dependencies {
     // KubeJS
     implementation(libs.rhino) { transitive = false }
     implementation(libs.kubejs) { transitive = false }
+    runtimeOnly(libs.betterAdvancedTooltips) { transitive = false }
 }

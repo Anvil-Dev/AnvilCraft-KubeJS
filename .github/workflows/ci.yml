@@ -43,6 +43,7 @@ jobs:
             versions.anvilcraft
             versions.rhino
             versions.kubejs
+            versions.betterAdvancedTooltips
 
       - name: Setup Java ${{ steps.properties.outputs.java_version }}
         uses: actions/setup-java@v6
@@ -96,6 +97,7 @@ jobs:
             dev.dubhe:anvilcraft-neoforge-26.1.2:${{ steps.versions.outputs.versions_anvilcraft }}
             dev.latvian.mods:rhino:${{ steps.versions.outputs.versions_rhino }}
             dev.latvian.mods:kubejs-neoforge:${{ steps.versions.outputs.versions_kubejs }}
+            dev.latvian.mods:better-advanced-tooltips:${{ steps.versions.outputs.versions_betteradvancedtooltips }}
           quiet-setup: True
 
       - name: Publish Mod
